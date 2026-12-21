@@ -51,13 +51,13 @@ if __name__ == '__main__' :
 
         _ = app.invoke(
             {
-                "nb_customers": 1,
-                "nb_employees": 1,
-                "nb_visitors": 1,
-                "nb_conversations": 1,
-                "nb_products": 1,
-                "max_llm_retries": 1,
-                "max_workers": 1,
+                "nb_customers": 2,
+                "nb_employees": 2,
+                "nb_visitors": 3,
+                "nb_conversations": 4,
+                "nb_products": 5,
+                "max_llm_retries": 2,
+                "max_workers": 2,
                 "output_dir": str(output_dir),
                 "seed": 42,
             }

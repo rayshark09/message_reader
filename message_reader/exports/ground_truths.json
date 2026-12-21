@@ -5,21 +5,125 @@
     "scenario": "commande_multi_articles",
     "message_count": 15,
     "order_ground_truth": {
-      "customer_nom": "Laine",
-      "customer_prenom": "Samuel",
-      "customer_phone": "04-217-654",
-      "customer_email": "samuel.laine@example.com",
-      "customer_address": "6766 Pispalan Valtatie, Vihanti, Finland",
+      "customer_nom": "Padmanabha",
+      "customer_prenom": "Akshitha",
+      "customer_phone": "9778206587",
+      "customer_email": "akshitha.padmanabha@example.com",
+      "customer_address": "4838 Old Jail Rd, Dehri, India",
+      "items": [
+        {
+          "product_id": "P00004",
+          "sku": "BEA-VEL-POW-003",
+          "title": "Powder Canister",
+          "quantity": 2,
+          "unit_price": "8244.50"
+        }
+      ],
+      "total_amount": "16489.00"
+    }
+  },
+  "CONV-00003": {
+    "conversation_id": "CONV-00003",
+    "outcome": "incomplete_order",
+    "scenario": "contact_manquant",
+    "message_count": 11,
+    "order_ground_truth": {
+      "customer_nom": "Bräuer",
+      "customer_prenom": "Bianca",
+      "customer_phone": null,
+      "customer_email": null,
+      "customer_address": "6169 Uhlandstraße, Straelen, Germany",
       "items": [
         {
           "product_id": "P00001",
-          "sku": "BEA-ESS-ESS-001",
-          "title": "Essence Mascara Lash Princess",
+          "sku": "BEA-NAI-NAI-005",
+          "title": "Red Nail Polish",
           "quantity": 2,
-          "unit_price": "5494.50"
+          "unit_price": "4944.50"
+        },
+        {
+          "product_id": "P00003",
+          "sku": "BEA-GLA-EYE-002",
+          "title": "Eyeshadow Palette with Mirror",
+          "quantity": 1,
+          "unit_price": "10994.50"
         }
       ],
-      "total_amount": "10989.00"
+      "total_amount": "20883.50"
+    }
+  },
+  "CONV-00004": {
+    "conversation_id": "CONV-00004",
+    "outcome": "complete_order",
+    "scenario": "commande_multi_articles",
+    "message_count": 10,
+    "order_ground_truth": {
+      "customer_nom": "Peters",
+      "customer_prenom": "Lily",
+      "customer_phone": "016973 33264",
+      "customer_email": "lily.peters@example.com",
+      "customer_address": "2665 Bulvar Prosviti, Miusinsk, Ukraine",
+      "items": [
+        {
+          "product_id": "P00005",
+          "sku": "BEA-CHI-LIP-004",
+          "title": "Red Lipstick",
+          "quantity": 3,
+          "unit_price": "7144.50"
+        },
+        {
+          "product_id": "P00002",
+          "sku": "BEA-ESS-ESS-001",
+          "title": "Essence Mascara Lash Princess",
+          "quantity": 1,
+          "unit_price": "5494.50"
+        },
+        {
+          "product_id": "P00003",
+          "sku": "BEA-GLA-EYE-002",
+          "title": "Eyeshadow Palette with Mirror",
+          "quantity": 3,
+          "unit_price": "10994.50"
+        }
+      ],
+      "total_amount": "59911.50"
+    }
+  },
+  "CONV-00002": {
+    "conversation_id": "CONV-00002",
+    "outcome": "incomplete_order",
+    "scenario": "quantite_a_confirmer",
+    "message_count": 13,
+    "order_ground_truth": {
+      "customer_nom": "Mendonsa",
+      "customer_prenom": "Ravi",
+      "customer_phone": "7843221738",
+      "customer_email": "ravi.mendonsa@example.com",
+      "customer_address": "9006 Shanmugham Rd, Aligarh, India",
+      "items": [
+        {
+          "product_id": "P00001",
+          "sku": "BEA-NAI-NAI-005",
+          "title": "Red Nail Polish",
+          "quantity": null,
+          "unit_price": "4944.50"
+        },
+        {
+          "product_id": "P00002",
+          "sku": "BEA-ESS-ESS-001",
+          "title": "Essence Mascara Lash Princess",
+          "quantity": null,
+          "unit_price": "5494.50"
+        },
+        {
+          "product_id": "P00004",
+          "sku": "BEA-VEL-POW-003",
+          "title": "Powder Canister",
+          "quantity": null,
+          "unit_price": "8244.50"
+        }
+      ],
+      "total_amount": null
     }
   }
 }

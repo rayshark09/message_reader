@@ -1,2 +1,5 @@
-id,customer,engaged_visitor,employee,last_processed_message
-CONV-00001,,,silvergorilla403_00001,
+id,customer,engagedVisitor,employee,last_processed_message
+CONV-00004,Lily Peters,,smallladybug862_00001,
+CONV-00003,,EngagedVisitor visitor_session_V00001,smallladybug862_00001,
+CONV-00002,,EngagedVisitor visitor_session_V00003,smallladybug862_00001,
+CONV-00001,,EngagedVisitor visitor_session_V00002,smallladybug862_00001,

@@ -1,19 +1,50 @@
 id,conversation,sender,content
-M-CONV-00001-001,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Bonjour, bienvenue chez BeautyShop ! Comment puis-je vous aider aujourd'hui ?"
-M-CONV-00001-002,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Bonjour, je voudrais commander deux unités du Essence Mascara Lash Princess, s'il vous plaît."
-M-CONV-00001-003,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Très bien, le Essence Mascara Lash Princess (SKU BEA-ESS-ESS-001) coûte 5 494,50 € l'unité. Vous en voulez deux, soit 10 989,00 € au total. Pouvez-vous confirmer cette sélection ?"
-M-CONV-00001-004,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Oui, c'est bien cela, je confirme la commande de deux mascaras."
-M-CONV-00001-005,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Parfait. Pour finaliser, pourriez-vous me communiquer votre nom, prénom, numéro de téléphone, adresse e‑mail et adresse de livraison ?"
-M-CONV-00001-006,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Bien sûr. Nom : Laine, Prénom : Samuel, Téléphone : 04-217-654."
-M-CONV-00001-007,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Merci. Et votre e‑mail ainsi que votre adresse de livraison, s'il vous plaît."
-M-CONV-00001-008,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Mon e‑mail est samuel.laine@example.com et mon adresse est 6766 Pispalan Valtatie, Vihanti, Finland."
-M-CONV-00001-009,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Merci, Samuel Laine. Voici le récapitulatif de votre commande :
-- Essence Mascara Lash Princess (2 x 5 494,50 €) = 10 989,00 €
-Adresse de livraison : 6766 Pispalan Valtatie, Vihanti, Finland
-Souhaitez‑vous valider la commande ?"
-M-CONV-00001-010,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Oui, je valide la commande."
-M-CONV-00001-011,Conversation CONV-00001,SenderIdentity object (SI-E00002),Excellent. Quel moyen de paiement souhaitez‑vous utiliser ?
-M-CONV-00001-012,Conversation CONV-00001,SenderIdentity object (SI-V00002),Je vais payer par carte bancaire.
-M-CONV-00001-013,Conversation CONV-00001,SenderIdentity object (SI-E00002),Votre paiement a été accepté. Votre commande est maintenant confirmée sous la référence ORD-20231221-001.
-M-CONV-00001-014,Conversation CONV-00001,SenderIdentity object (SI-V00002),Merci beaucoup pour votre aide.
-M-CONV-00001-015,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Je vous en prie, Samuel. Votre masque arrivera d'ici 3 à 5 jours ouvrés. Bonne journée !"
+M-CONV-00001-001,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Bonjour, je souhaite commander des produits de beauté, plus précisément le Powder Canister."
+M-CONV-00001-002,Conversation CONV-00001,SenderIdentity object (SI-E00001),Bonjour Akshitha ! C'est un excellent choix. Combien d'exemplaires du Powder Canister (SKU: BEA-VEL-POW-003) souhaitez-vous commander ?
+M-CONV-00001-003,Conversation CONV-00001,SenderIdentity object (SI-V00002),J'en aimerais 2 s'il vous plaît.
+M-CONV-00001-004,Conversation CONV-00001,SenderIdentity object (SI-E00001),"Parfait. Chaque unité est au prix de 8244.50. Pour 2 articles, le total s'élève à 16489.00. Souhaitez-vous procéder à la commande ?"
+M-CONV-00001-005,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Oui, tout à fait. Quels sont les détails requis pour finaliser ?"
+M-CONV-00001-006,Conversation CONV-00001,SenderIdentity object (SI-E00001),J'ai besoin de vos coordonnées complètes pour l'expédition. Pourriez-vous me confirmer votre nom et prénom ?
+M-CONV-00001-007,Conversation CONV-00001,SenderIdentity object (SI-V00002),Mon nom est Padmanabha et mon prénom est Akshitha.
+M-CONV-00001-008,Conversation CONV-00001,SenderIdentity object (SI-E00001),Merci Akshitha. Pourriez-vous maintenant me communiquer votre adresse email ?
+M-CONV-00001-009,Conversation CONV-00001,SenderIdentity object (SI-V00002),Mon adresse email est akshitha.padmanabha@example.com
+M-CONV-00001-010,Conversation CONV-00001,SenderIdentity object (SI-E00001),C'est bien noté. J'ai aussi besoin de votre numéro de téléphone pour la livraison.
+M-CONV-00001-011,Conversation CONV-00001,SenderIdentity object (SI-V00002),Mon numéro de téléphone est le 9778206587.
+M-CONV-00001-012,Conversation CONV-00001,SenderIdentity object (SI-E00001),"Parfait, il ne me manque plus que votre adresse de livraison complète."
+M-CONV-00001-013,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Voici mon adresse : 4838 Old Jail Rd, Dehri, India."
+M-CONV-00001-014,Conversation CONV-00001,SenderIdentity object (SI-E00001),Toutes les informations sont enregistrées. Votre commande pour 2 Powder Canisters pour un montant total de 16489.00 est validée !
+M-CONV-00001-015,Conversation CONV-00001,SenderIdentity object (SI-V00002),"C'est parfait, merci beaucoup pour votre aide !"
+M-CONV-00002-001,Conversation CONV-00002,SenderIdentity object (SI-V00003),"Bonjour, je souhaite passer une commande pour plusieurs produits de beauté mais j'ai besoin d'aide."
+M-CONV-00002-002,Conversation CONV-00002,SenderIdentity object (SI-E00001),Bonjour Ravi ! C'est un plaisir de vous aider. Quels sont les articles qui vous intéressent ?
+M-CONV-00002-003,Conversation CONV-00002,SenderIdentity object (SI-V00003),"Je voudrais le Red Nail Polish (BEA-NAI-NAI-005), l'Essence Mascara Lash Princess (BEA-ESS-ESS-001) et le Powder Canister (BEA-VEL-POW-003)."
+M-CONV-00002-004,Conversation CONV-00002,SenderIdentity object (SI-E00001),Très bons choix ! Pourriez-vous me préciser les quantités souhaitées pour chacun de ces trois articles ?
+M-CONV-00002-005,Conversation CONV-00002,SenderIdentity object (SI-V00003),"Je ne suis pas encore tout à fait sûr des quantités, je regarde ça."
+M-CONV-00002-006,Conversation CONV-00002,SenderIdentity object (SI-E00001),"Pas de problème. En attendant, je peux noter vos informations de livraison si vous le souhaitez. Quelle est votre adresse ?"
+M-CONV-00002-007,Conversation CONV-00002,SenderIdentity object (SI-V00003),"Mon adresse est 9006 Shanmugham Rd, Aligarh, India."
+M-CONV-00002-008,Conversation CONV-00002,SenderIdentity object (SI-E00001),"Parfait, c'est noté. Pourriez-vous me donner votre numéro de téléphone et votre email ?"
+M-CONV-00002-009,Conversation CONV-00002,SenderIdentity object (SI-V00003),"Bien sûr, mon téléphone est le 7843221738 et mon email est ravi.mendonsa@example.com."
+M-CONV-00002-010,Conversation CONV-00002,SenderIdentity object (SI-E00001),"C'est enregistré. Avez-vous pu réfléchir aux quantités pour le vernis, le mascara et la poudre ?"
+M-CONV-00002-011,Conversation CONV-00002,SenderIdentity object (SI-V00003),Je n'ai pas encore décidé exactement combien je veux commander pour l'instant.
+M-CONV-00002-012,Conversation CONV-00002,SenderIdentity object (SI-E00001),"Très bien, nous ne pouvons pas finaliser la commande ni calculer le total sans connaître les quantités. Prenez le temps qu'il vous faut."
+M-CONV-00002-013,Conversation CONV-00002,SenderIdentity object (SI-V00003),"Merci pour votre aide, je reviendrai vers vous dès que j'aurai décidé."
+M-CONV-00003-001,Conversation CONV-00003,SenderIdentity object (SI-V00001),"Bonjour, je souhaite passer une commande pour 2 flacons de Red Nail Polish (SKU: BEA-NAI-NAI-005) et 1 Eyeshadow Palette with Mirror (SKU: BEA-GLA-EYE-002)."
+M-CONV-00003-002,Conversation CONV-00003,SenderIdentity object (SI-E00001),"Bonjour Bianca Bräuer, c'est bien noté. Le total pour ces articles s'élève à 20 883,50 €. Pouvez-vous me confirmer votre adresse de livraison complète pour procéder ?"
+M-CONV-00003-003,Conversation CONV-00003,SenderIdentity object (SI-V00001),"Oui, l'adresse est la suivante : 6169 Uhlandstraße, Straelen, Germany."
+M-CONV-00003-004,Conversation CONV-00003,SenderIdentity object (SI-E00001),"Parfait, j'enregistre l'adresse. Afin de vous envoyer la confirmation de commande et le suivi, pourriez-vous me communiquer votre adresse email ?"
+M-CONV-00003-005,Conversation CONV-00003,SenderIdentity object (SI-V00001),Je ne souhaite pas donner mon adresse email pour l'instant. Est-ce indispensable ?
+M-CONV-00003-006,Conversation CONV-00003,SenderIdentity object (SI-E00001),L'email est nécessaire pour que notre système puisse valider la création du dossier et vous transmettre la facture. Avez-vous un numéro de téléphone à nous fournir à la place ?
+M-CONV-00003-007,Conversation CONV-00003,SenderIdentity object (SI-V00001),Je ne préfère pas non plus communiquer mon numéro de téléphone.
+M-CONV-00003-008,Conversation CONV-00003,SenderIdentity object (SI-E00001),"Je comprends. Malheureusement, sans aucun moyen de contact (ni email ni téléphone), il nous est impossible de finaliser et valider officiellement votre commande dans notre boutique."
+M-CONV-00003-009,Conversation CONV-00003,SenderIdentity object (SI-V00001),"C'est dommage, je ne peux vraiment pas vous transmettre ces informations personnelles pour des raisons de confidentialité."
+M-CONV-00003-010,Conversation CONV-00003,SenderIdentity object (SI-E00001),"C'est tout à fait votre droit. Dans ce cas, nous ne pourrons pas donner suite à cette commande et le panier restera incomplet."
+M-CONV-00003-011,Conversation CONV-00003,SenderIdentity object (SI-V00001),"D'accord, je comprends la situation. Merci tout de même pour votre aide, au revoir."
+M-CONV-00004-001,Conversation CONV-00004,SenderIdentity object (SI-C00002),"Bonjour, je souhaite passer une commande pour plusieurs produits de beauté."
+M-CONV-00004-002,Conversation CONV-00004,SenderIdentity object (SI-E00001),Bonjour Lily Peters ! C'est avec plaisir que je vais vous aider. Que souhaitez-vous commander ?
+M-CONV-00004-003,Conversation CONV-00004,SenderIdentity object (SI-C00002),"Je voudrais 3 unités du Red Lipstick (SKU : BEA-CHI-LIP-004), 1 Essence Mascara Lash Princess (SKU : BEA-ESS-ESS-001) et 3 Eyeshadow Palette with Mirror (SKU : BEA-GLA-EYE-002)."
+M-CONV-00004-004,Conversation CONV-00004,SenderIdentity object (SI-E00001),"C'est bien noté. Cela fait donc 3 rouges à lèvres, 1 mascara et 3 palettes de fards à paupières. Je confirme les prix : 7144.50 pour chaque rouge à lèvres, 5494.50 pour le mascara et 10994.50 pour chaque palette."
+M-CONV-00004-005,Conversation CONV-00004,SenderIdentity object (SI-C00002),"Parfait, c'est bien cela. Quel est le montant total de la commande ?"
+M-CONV-00004-006,Conversation CONV-00004,SenderIdentity object (SI-E00001),Le montant total de votre commande s'élève à 59911.50.
+M-CONV-00004-007,Conversation CONV-00004,SenderIdentity object (SI-C00002),"Très bien. Pour la livraison, voici mes coordonnées : Lily Peters, 2665 Bulvar Prosviti, Miusinsk, Ukraine. Mon téléphone est le 016973 33264 et mon email lily.peters@example.com."
+M-CONV-00004-008,Conversation CONV-00004,SenderIdentity object (SI-E00001),Merci pour ces informations. Je procède à la validation de votre commande avec ces coordonnées de livraison et de contact.
+M-CONV-00004-009,Conversation CONV-00004,SenderIdentity object (SI-C00002),Merci beaucoup pour votre aide efficace.
+M-CONV-00004-010,Conversation CONV-00004,SenderIdentity object (SI-E00001),Avec plaisir Lily ! Votre commande est finalisée et sera préparée dans les plus brefs délais. Bonne journée !

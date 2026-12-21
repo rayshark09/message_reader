@@ -1,4 +1,8 @@
 id,sender_type,engaged_visitor,customer,employee
-SI-C00002,customer,,Solène Blanc,
-SI-E00002,employee,,,silvergorilla403_00001
+SI-C00001,customer,,Zoé Durand,
+SI-C00002,customer,,Lily Peters,
+SI-E00001,employee,,,smallladybug862_00001
+SI-E00002,employee,,,greencat141_00002
+SI-V00001,visitor,EngagedVisitor visitor_session_V00001,,
 SI-V00002,visitor,EngagedVisitor visitor_session_V00002,,
+SI-V00003,visitor,EngagedVisitor visitor_session_V00003,,

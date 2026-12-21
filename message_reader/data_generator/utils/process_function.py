@@ -1310,7 +1310,7 @@ def export_models_to_csv(
             "engaged_visitors",
             EngagedVisitor.objects.all(),
             registry.visitor_ids if export_only_run_ids else None,
-            ["id", "created_at"],
+            ["id", "first_seen_at"],
         ),
         (
             "customers",
@@ -1328,7 +1328,7 @@ def export_models_to_csv(
             "sender_identities",
             SenderIdentity.objects.all(),
             registry.sender_identity_ids if export_only_run_ids else None,
-            ["id", "sender_type", "engaged_visitor", "customer", "employee"],
+            ["id", "sender_type", "engagedVisitor", "customer", "employee"],
         ),
         (
             "products",
@@ -1357,7 +1357,7 @@ def export_models_to_csv(
             logger.info("Export CSV '%s' ignoré : aucune donnée à exporter.", model_key)
             continue
         
-        target_qs = qs.filter(pk__in=ids_filter) if ids_filter is not None else qs
+
         csv_file = out_dir / f"{model_key}.csv"
         count = _serialize_queryset_to_csv(target_qs, csv_file, fieldnames)
         exported_files[model_key] = str(csv_file)

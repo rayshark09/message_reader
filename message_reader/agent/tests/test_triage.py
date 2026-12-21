@@ -71,8 +71,8 @@ class TriageMinimalTests(TestCase):
         res = triage(candidate=cand, catalog=self.catalogue)
         self.assertEqual(res.outcome, TriageOutcome.INCOMPLETE)
         reasons = {(i["field"], i["reason"]) for i in res.partial_payload["issues"]}
-        self.assertIn(("items[1].product_sku", "duplicate"), reasons)
-        self.assertIn(("items[2].product_sku", "inactive"), reasons)
+        self.assertIn(("L'article 1 de cette commande n'a pas de product_sku valide", "duplicate"), reasons)
+        self.assertIn(("L'article 2 de cette commande n'a pas de product_sku valide", "inactive"), reasons)
 
 
     def test_discount_and_ambiguities(self):

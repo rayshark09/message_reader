@@ -50,18 +50,18 @@ def run_graph_batch(
     resolver_llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
     max_workers: int = 1,
     fail_fast: bool = False,
-) -> list[dict[str, Any]]:
+) -> list[WorkflowOutput]:
     
     item_list = input
     if not item_list:
         return []
 
-    results: list[Any] = [None] * len(item_list)
+    results: list[WorkflowOutput] = [None] * len(item_list)
 
     def _invoke_single(item: dict,
                 extractor_llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
                 resolver_llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
-            ) -> Any:
+            ) -> WorkflowOutput:
         state = item
         clients = {"extractor_llm_client":extractor_llmclient, 
                    "resolver_llm_client":resolver_llmclient }

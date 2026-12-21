@@ -88,11 +88,13 @@ def triage(candidate:OrderCandidate, catalog:list[ProductView]) -> TriageResult:
     email = (identity.customer_email 
         if identity.customer_email and _EMAIL_RE.match(identity.customer_email) else None)
     contact_given = bool(raw_phone or identity.customer_email)
+    address = (identity.customer_address or "").strip()
 
     # --- Candidat entièrement vide : rien à faire valider -------------------------------
     if not any(
         [items, nom, prenom, contact_given, candidate.discount,
-         candidate.status, candidate.cancel_reason, candidate.ambiguities]
+         candidate.status, candidate.cancel_reason, candidate.ambiguities,
+         identity.customer_address]
     ):
         return TriageResult(outcome=TriageOutcome.NO_ORDER)
 
@@ -114,7 +116,7 @@ def triage(candidate:OrderCandidate, catalog:list[ProductView]) -> TriageResult:
 
     for i, it in enumerate(items):
         sku = (it.product_sku or "").strip() or None
-        sku_field = f"items[{i}].product_sku"
+        sku_field = f"L'article {i} de cette commande n'a pas de product_sku valide"
         product: ProductView | None = None
 
         if it.match_status is MatchStatus.MATCHED and sku:
@@ -178,6 +180,7 @@ def triage(candidate:OrderCandidate, catalog:list[ProductView]) -> TriageResult:
             customer_prenom=prenom,
             customer_phone=phone,
             customer_email=email,
+            customer_address=address,
             items=[ValidOrderItem(product_sku=sku, quantity=qty) for sku, qty, _ in lines],
             discount=discount,
             status=status,
