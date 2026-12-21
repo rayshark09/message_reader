@@ -22,7 +22,7 @@ CID = "11111111-1111-4111-8111-111111111111"
 ORDER_ID = "22222222-2222-4222-8222-222222222222"
 WARNING_ID = "33333333-3333-4333-8333-333333333333"
 GRAPH_INPUT = {
-    "conversation_id": CID, "last_processed_message_id": None,
+    "conversation_id": CID, "begin_at_message_id": None,
     "extractor_model": "m", "resolver_model": "m",
 }
 
@@ -147,7 +147,7 @@ def test_graph_topology(build):
 
 def test_output_exposes_only_reply_and_trace(build):
     out = build(ScriptedNodes(happy_script())).invoke(GRAPH_INPUT)
-    assert set(out) == {"reply", "trace"}
+    assert set(out) == {"errors","reply", "trace"}
 
 
 # ---------------------------------------------------------------------------
@@ -338,7 +338,7 @@ class FakeGraph:
 
 
 def _items(n: int) -> list[dict]:
-    return [{"conversation_id": f"c{i}", "last_processed_message_id": f"m{i}"} for i in range(n)]
+    return [{"conversation_id": f"c{i}", "begin_at_message_id": f"m{i}"} for i in range(n)]
 
 
 def _boom_on(bad_id: str):
@@ -352,7 +352,9 @@ def _boom_on(bad_id: str):
 
 def test_batch_empty_input_returns_empty_list(graph_module):
     graph = FakeGraph()
-    assert graph_module.run_graph_batch(graph, []) == []
+    assert graph_module.run_graph_batch(graph, [], 
+            extractor_llmclient=object(),
+            resolver_llmclient=object()) == []
     assert graph.calls == []
 
 
@@ -360,7 +362,9 @@ def test_batch_invokes_each_item_once_with_its_state(graph_module):
     items = _items(4)
     graph = FakeGraph()
 
-    graph_module.run_graph_batch(graph, items, max_workers=2)
+    graph_module.run_graph_batch(graph, items, 
+            extractor_llmclient=object(),
+            resolver_llmclient=object(), max_workers=2)
 
     assert sorted(s["conversation_id"] for s, _ in graph.calls) == ["c0", "c1", "c2", "c3"]
     assert all(state in items for state, _ in graph.calls)
@@ -371,24 +375,28 @@ def test_batch_preserves_input_order_even_if_completion_order_differs(graph_modu
     # le premier élément est le plus lent : il termine en dernier
     graph = FakeGraph(delay=lambda s: 0.05 * (4 - int(s["conversation_id"][1:])))
 
-    results = graph_module.run_graph_batch(graph, items, max_workers=5)
+    results = graph_module.run_graph_batch(graph, items, 
+            extractor_llmclient=object(),
+            resolver_llmclient=object(), max_workers=5)
 
     assert [r["echo"] for r in results] == [f"c{i}" for i in range(5)]
 
 
 def test_batch_thread_id_is_unique_per_conversation_and_message(graph_module):
     items = [
-        {"conversation_id": "c1", "last_processed_message_id": "m1"},
-        {"conversation_id": "c1", "last_processed_message_id": "m2"},
-        {"conversation_id": "c2", "last_processed_message_id": None},
+        {"conversation_id": "c1", "begin_at_message_id": "m1"},
+        {"conversation_id": "c1", "begin_at_message_id": "m2"},
+        {"conversation_id": "c2", "begin_at_message_id": None},
         {"conversation_id": "c3"},  # clé absente : ne doit pas planter
     ]
     graph = FakeGraph()
 
-    graph_module.run_graph_batch(graph, items)
+    graph_module.run_graph_batch(graph, items, 
+            extractor_llmclient=object(),
+            resolver_llmclient=object())
 
     thread_ids = {
-        s["conversation_id"] + "|" + str(s.get("last_processed_message_id")): cfg["configurable"][
+        s["conversation_id"] + "|" + str(s.get("begin_at_message_id")): cfg["configurable"][
             "thread_id"
         ]
         for s, cfg in graph.calls
@@ -402,8 +410,9 @@ def test_batch_accepts_uuid_values(graph_module):
     graph = FakeGraph()
 
     graph_module.run_graph_batch(
-        graph, [{"conversation_id": cid, "last_processed_message_id": mid}]
-    )
+        graph, [{"conversation_id": cid, "begin_at_message_id": mid}], 
+            extractor_llmclient=object(),
+            resolver_llmclient=object())
 
     (_, config), = graph.calls
     assert str(cid) in config["configurable"]["thread_id"]
@@ -412,13 +421,15 @@ def test_batch_accepts_uuid_values(graph_module):
 
 def test_batch_is_sequential_with_one_worker(graph_module):
     graph = FakeGraph(delay=lambda s: 0.02)
-    graph_module.run_graph_batch(graph, _items(4), max_workers=1)
+    graph_module.run_graph_batch(graph, _items(4), extractor_llmclient=object(),
+            resolver_llmclient=object(), max_workers=1)
     assert graph.max_active == 1
 
 
 def test_batch_runs_in_parallel_but_never_above_max_workers(graph_module):
     graph = FakeGraph(delay=lambda s: 0.05)
-    graph_module.run_graph_batch(graph, _items(6), max_workers=3)
+    graph_module.run_graph_batch(graph, _items(6),extractor_llmclient=object(),
+            resolver_llmclient=object(), max_workers=3)
     assert 1 < graph.max_active <= 3
 
 
@@ -426,7 +437,8 @@ def test_batch_failure_without_fail_fast_keeps_other_results(graph_module, caplo
     graph = FakeGraph(fn=_boom_on("c1"))
 
     with caplog.at_level(logging.ERROR):
-        results = graph_module.run_graph_batch(graph, _items(3), max_workers=2)
+        results = graph_module.run_graph_batch(graph, _items(3),
+        extractor_llmclient=object(), resolver_llmclient=object(), max_workers=2)
 
     assert results[0] == {"echo": "c0"}
     assert results[1] is None  # l'élément en échec reste à None, à sa place
@@ -437,7 +449,8 @@ def test_batch_failure_without_fail_fast_keeps_other_results(graph_module, caplo
 def test_batch_fail_fast_raises(graph_module):
     graph = FakeGraph(fn=_boom_on("c0"))
     with pytest.raises(RuntimeError, match="boom"):
-        graph_module.run_graph_batch(graph, _items(3), max_workers=1, fail_fast=True)
+        graph_module.run_graph_batch(graph, _items(3), extractor_llmclient=object(),
+            resolver_llmclient=object(), max_workers=1, fail_fast=True)
 
 
 def test_batch_fail_fast_cancels_pending_items(graph_module):
@@ -445,7 +458,8 @@ def test_batch_fail_fast_cancels_pending_items(graph_module):
     graph = FakeGraph(fn=_boom_on("c0"), delay=lambda s: 0.05)
 
     with pytest.raises(RuntimeError):
-        graph_module.run_graph_batch(graph, items, max_workers=1, fail_fast=True)
+        graph_module.run_graph_batch(graph, items, extractor_llmclient=object(),
+            resolver_llmclient=object(), max_workers=1, fail_fast=True)
 
     assert len(graph.calls) < len(items)
 
@@ -453,13 +467,13 @@ def test_batch_fail_fast_cancels_pending_items(graph_module):
 def test_batch_moves_llm_clients_to_config(graph_module):
     client = object()
     item = {
-        "conversation_id": "c0", "last_processed_message_id": "m0",
-        "extractor_llm_client": client, "resolver_llm_client": client,
+        "conversation_id": "c0", "begin_at_message_id": "m0",
         "extractor_model": "e", "resolver_model": "r",
     }
     graph = FakeGraph()
 
-    graph_module.run_graph_batch(graph, [item])
+    graph_module.run_graph_batch(graph, [item], extractor_llmclient=client,
+            resolver_llmclient=client)
 
     (state, config), = graph.calls
     assert "extractor_llm_client" not in state and "resolver_llm_client" not in state

@@ -1,0 +1,19 @@
+id,conversation,sender,content
+M-CONV-00001-001,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Bonjour, bienvenue chez BeautyShop ! Comment puis-je vous aider aujourd'hui ?"
+M-CONV-00001-002,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Bonjour, je voudrais commander deux unités du Essence Mascara Lash Princess, s'il vous plaît."
+M-CONV-00001-003,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Très bien, le Essence Mascara Lash Princess (SKU BEA-ESS-ESS-001) coûte 5 494,50 € l'unité. Vous en voulez deux, soit 10 989,00 € au total. Pouvez-vous confirmer cette sélection ?"
+M-CONV-00001-004,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Oui, c'est bien cela, je confirme la commande de deux mascaras."
+M-CONV-00001-005,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Parfait. Pour finaliser, pourriez-vous me communiquer votre nom, prénom, numéro de téléphone, adresse e‑mail et adresse de livraison ?"
+M-CONV-00001-006,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Bien sûr. Nom : Laine, Prénom : Samuel, Téléphone : 04-217-654."
+M-CONV-00001-007,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Merci. Et votre e‑mail ainsi que votre adresse de livraison, s'il vous plaît."
+M-CONV-00001-008,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Mon e‑mail est samuel.laine@example.com et mon adresse est 6766 Pispalan Valtatie, Vihanti, Finland."
+M-CONV-00001-009,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Merci, Samuel Laine. Voici le récapitulatif de votre commande :
+- Essence Mascara Lash Princess (2 x 5 494,50 €) = 10 989,00 €
+Adresse de livraison : 6766 Pispalan Valtatie, Vihanti, Finland
+Souhaitez‑vous valider la commande ?"
+M-CONV-00001-010,Conversation CONV-00001,SenderIdentity object (SI-V00002),"Oui, je valide la commande."
+M-CONV-00001-011,Conversation CONV-00001,SenderIdentity object (SI-E00002),Excellent. Quel moyen de paiement souhaitez‑vous utiliser ?
+M-CONV-00001-012,Conversation CONV-00001,SenderIdentity object (SI-V00002),Je vais payer par carte bancaire.
+M-CONV-00001-013,Conversation CONV-00001,SenderIdentity object (SI-E00002),Votre paiement a été accepté. Votre commande est maintenant confirmée sous la référence ORD-20231221-001.
+M-CONV-00001-014,Conversation CONV-00001,SenderIdentity object (SI-V00002),Merci beaucoup pour votre aide.
+M-CONV-00001-015,Conversation CONV-00001,SenderIdentity object (SI-E00002),"Je vous en prie, Samuel. Votre masque arrivera d'ici 3 à 5 jours ouvrés. Bonne journée !"

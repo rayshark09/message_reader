@@ -1,17 +1,4 @@
-"""
-Tests d'intégration du graphe.
 
-Ce qui est RÉEL : le moteur LangGraph, `build_graph`, la classe `Nodes` (tous les nœuds, y
-compris leur gestion d'erreurs), les arêtes conditionnelles, les reducers d'état, `finalize`
-et `run_graph_batch`.
-
-Ce qui est SIMULÉ (aux frontières de `agent.tools.nodes`) :
-- les appels MCP : get_conversation, list_products, create_order, create_order_warning ;
-- les appels LLM (`Nodes._structured`) ;
-- `run_triage` et `build_candidate` (testés ailleurs) ;
-- `_validate` (passe-plat) : les réponses simulées sont de simples objets, pas des modèles
-  pydantic. Si vous préférez de vraies instances, remplacez les `make_*` ci-dessous.
-"""
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -30,7 +17,6 @@ ORDER_ID = "22222222-2222-4222-8222-222222222222"
 WARNING_ID = "33333333-3333-4333-8333-333333333333"
 SECRET = "SECRET-CLIENT-XYZ"  # contenu de conversation : ne doit jamais fuiter dans la sortie
 LLM_MODELS = {"extractor_model": "fake-extractor", "resolver_model": "fake-resolver"}
-LLM_CLIENTS = {"extractor_llm_client": object(), "resolver_llm_client": object()}
 
 
 # ---------------------------------------------------------------------------
@@ -57,6 +43,7 @@ def make_conversation(cid):
             SimpleNamespace(role="employee", content="Très bien, c'est noté."),
         ],
         counterpart=SimpleNamespace(type="customer", id="cust-1"),
+        last_processed_message_id="100",
     )
 
 
@@ -119,7 +106,7 @@ class Backend:
         # conversation_env = None → conversation fabriquée à partir du cid demandé
         self.conversation_env = None
         self.catalogue_env = env_ok(
-            {"products": [make_product("SKU-1", "Sac rouge"), make_product("SKU-X", "Ancien", False)]}
+            SimpleNamespace(products= [make_product("SKU-1", "Sac rouge"), make_product("SKU-X", "Ancien", False)])
         )
         self.extraction = make_extraction()
         self.resolution = SimpleNamespace(resolutions=[FakeResolution(0, "SKU-1")])
@@ -152,17 +139,14 @@ class Backend:
         return self.warning_env
 
     # --- LLM
-    def structured(self, client, model, schema, system, human):
+    def structured(self, client, schema, system, human):
         name = schema.__name__
-        self._record(f"llm:{name}", model)
-        expected = {"ExtractionResult": "fake-extractor", "ResolutionResult": "fake-resolver"}[name]
-        assert client is not None and model == expected
         if name in self.llm_errors:
             return None, self.llm_errors[name]
         return {"ExtractionResult": self.extraction, "ResolutionResult": self.resolution}[name], None
 
     # --- logique locale
-    def run_triage(self, state):
+    def run_triage(self, missing, payload):
         self._record("run_triage")
         return self.triage
 
@@ -191,8 +175,9 @@ def run(graph_module, backend):
     def _run(*, cid=CID, last=LAST):
         graph = graph_module.build_graph()
         return graph.invoke(
-             {"conversation_id": cid, "last_processed_message_id": last, **LLM_MODELS},
-             config={"configurable": LLM_CLIENTS},
+             {"conversation_id": cid, "begin_at_message_id": last, **LLM_MODELS},
+             config={"configurable": {"extractor_llm_client":object(), 
+                   "resolver_llm_client":object()}},
         )
 
     return _run
@@ -224,7 +209,6 @@ def test_complete_order_is_created(run, backend):
     assert {t.outcome for t in out["trace"]} == {"ok"}
     assert backend.calls == [
         "get_conversation", "list_products",
-        "llm:ExtractionResult", "llm:ResolutionResult",
         "build_candidate", "run_triage", "create_order",
     ]
     assert "create_order_warning" not in backend.calls
@@ -237,7 +221,7 @@ def test_state_flows_between_steps(run, backend):
     # la commande validée par le tri est exactement ce qui part à create_order
     valid_order, last_message_id, _model = backend.args["create_order"]
     assert valid_order is backend.triage.valid_order
-    assert last_message_id == LAST
+    assert last_message_id == '100'
 
 
 def test_trace_and_reply_never_contain_conversation_text(run):
@@ -281,7 +265,7 @@ def test_catalogue_error_ends_in_error(run, backend):
 
 
 def test_empty_catalogue_ends_in_error(run, backend):
-    backend.catalogue_env = env_ok({"products": []})
+    backend.catalogue_env = env_ok(SimpleNamespace(products= []))
 
     out = run()
 
@@ -343,7 +327,7 @@ def test_incomplete_order_creates_warning(run, backend):
     assert conversation_id == CID
     assert payload == partial
     assert missing == ["items[0].quantity"]
-    assert last_message_id == LAST
+    assert last_message_id == "100"
 
 
 def test_warning_write_failure_ends_in_error(run, backend):
@@ -413,11 +397,13 @@ def test_run_graph_batch_with_real_graph(graph_module, backend):
     graph = graph_module.build_graph()
     cids = [str(uuid4()) for _ in range(4)]
     inputs = [
-        {"conversation_id": cid, "last_processed_message_id": f"m-{i}", **LLM_MODELS, **LLM_CLIENTS}
+        {"conversation_id": cid, "begin_at_message_id": f"m-{i}", **LLM_MODELS}
         for i, cid in enumerate(cids)
     ]
 
-    results = graph_module.run_graph_batch(graph, inputs, max_workers=4)
+    results = graph_module.run_graph_batch(graph, inputs, 
+    extractor_llmclient=object(),
+    resolver_llmclient=object(), max_workers=4)
 
     assert [str(r["reply"].conversation_id) for r in results] == cids
     assert {r["reply"].status for r in results} == {"created"}
@@ -427,7 +413,7 @@ def test_run_graph_batch_with_real_graph(graph_module, backend):
 def test_missing_llm_client_ends_in_error(graph_module, backend):
     graph = graph_module.build_graph()
     out = graph.invoke(
-        {"conversation_id": CID, "last_processed_message_id": LAST, **LLM_MODELS}
+        {"conversation_id": CID, "begin_at_message_id": LAST, **LLM_MODELS}
     )
     assert out["reply"].status == "error"
     assert outcome_of(out, "extract") == "error"

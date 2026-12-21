@@ -30,7 +30,7 @@ class ResolvedItem(_Base):
 class OrderCandidate(_Base):
     """Entrée de l'outil de tri : extraction + contexte + résolution produit."""
     conversation_id: str
-    customer_id: str
+    customer_id: str | None
     identity: ExtractedIdentity
     items: list[ResolvedItem]
     discount: Decimal | None = None

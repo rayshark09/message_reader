@@ -15,7 +15,8 @@ import threading
 from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
-from openai import OpenAI
+from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 from data_generator.utils.conversation_graph import build_conversation_graph
 from data_generator.utils.process_function import (orchestrate, cleanup_created_objects,
@@ -38,15 +39,14 @@ class GlobalGraphNode:
     acteurs -> identités -> catalogue & conversations -> messages (concurrents)
     -> export CSV (ou cleanup_db en cas d'erreur).
     """
-    def __init__(self, schema_model: LLMConversationMessagesResponse,
-    model: str,
-    llmclient: OpenAI,
+    def __init__(self,
+    llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
     add_data:bool,
     add_product:bool,
+    schema_model: type[LLMConversationMessagesResponse]=LLMConversationMessagesResponse,
     registry: RunRegistry | None = None,
     db_lock: threading.Lock | None = None,):
         self.schema_model=schema_model
-        self.model=model
         self.llmclient=llmclient
         self.add_data=add_data
         self.add_product=add_product
@@ -186,7 +186,6 @@ class GlobalGraphNode:
                 llmclient=self.llmclient,
                 schema_model=self.schema_model,
                 registry=self.run_registry,
-                model=self.model,
                 db_lock=self.lock
             )
 
@@ -279,8 +278,7 @@ class GlobalGraphNode:
 
 
 def build_global_graph(
-    model: str,
-    llmclient: OpenAI,
+    llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
     add_data:bool,
     add_product:bool,
     registry: RunRegistry | None = None,
@@ -288,7 +286,7 @@ def build_global_graph(
     schema_model: type[LLMConversationMessagesResponse]=LLMConversationMessagesResponse,
     ):
 
-    node = GlobalGraphNode(schema_model=schema_model, model=model, 
+    node = GlobalGraphNode(schema_model=schema_model, 
                            llmclient=llmclient,
                            add_data=add_data, add_product=add_product,
                            registry=registry, db_lock=db_lock)

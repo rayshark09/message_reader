@@ -1,18 +1,4 @@
-"""
-Contrat des outils du workflow (signatures, enveloppe de retour, prompts conducteurs).
 
-Outils exposés à l'orchestrateur :
-  MCP lecture  : get_conversation, list_products
-  Sous-agent   : extract_order        (LLM extracteur, AUCUN outil d'écriture)
-  Local        : triage_order         (fonction pure et déterministe)
-  MCP écriture : create_order, create_order_warning
-
-Ce que le code garantit (jamais confié au LLM) : curseur last_processed_message,
-Notification, WorkflowRun, calcul de unit_price / total_amount / payment_status.
-
-Règle sur `next_step` : il est généré par le code à partir du statut et du type de
-résultat uniquement. Il ne contient JAMAIS de contenu issu des messages (texte non fiable).
-"""
 from __future__ import annotations
 
 from datetime import datetime

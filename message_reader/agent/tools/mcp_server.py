@@ -1,8 +1,4 @@
-"""
-Serveur MCP (FastMCP) : outils de lecture. Les écritures s'ajouteront ici ensuite.
 
-Lancement :  DJANGO_SETTINGS_MODULE=config.settings python mcp_server.py
-"""
 import os
 from uuid import UUID
 

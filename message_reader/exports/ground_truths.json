@@ -1,0 +1,25 @@
+{
+  "CONV-00001": {
+    "conversation_id": "CONV-00001",
+    "outcome": "complete_order",
+    "scenario": "commande_multi_articles",
+    "message_count": 15,
+    "order_ground_truth": {
+      "customer_nom": "Laine",
+      "customer_prenom": "Samuel",
+      "customer_phone": "04-217-654",
+      "customer_email": "samuel.laine@example.com",
+      "customer_address": "6766 Pispalan Valtatie, Vihanti, Finland",
+      "items": [
+        {
+          "product_id": "P00001",
+          "sku": "BEA-ESS-ESS-001",
+          "title": "Essence Mascara Lash Princess",
+          "quantity": 2,
+          "unit_price": "5494.50"
+        }
+      ],
+      "total_amount": "10989.00"
+    }
+  }
+}

@@ -1,4 +1,6 @@
 from uuid import UUID
+from uuid import uuid4
+import time
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import logging
@@ -8,6 +10,8 @@ from agent.schema.graph import WorkflowState
 from agent.tools.nodes import Nodes, _stop_or, _after_triage, _after_write_order
 
 from langgraph.graph import StateGraph, START, END
+from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +44,10 @@ LLM_CLIENT_KEYS = ("extractor_llm_client", "resolver_llm_client")
 
 def run_graph_batch(
     graph: Any,
-    input: list[dict], # list of {"conversation_id": UUID | str, "last_processed_message_id": UUID | str | None
-    # "resolver_llmclient:OpenAI, extractor_llmclient:OpenAI, resolver_model:str , extractor_model:str"}
+    input: list[dict], # list of {"conversation_id": UUID | str, "last_processed_message_id": UUID | str | None,
+    #resolver_model, exractor_model}
+    extractor_llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
+    resolver_llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
     max_workers: int = 1,
     fail_fast: bool = False,
 ) -> list[dict[str, Any]]:
@@ -52,15 +58,22 @@ def run_graph_batch(
 
     results: list[Any] = [None] * len(item_list)
 
-    def _invoke_single(item: dict) -> Any:
-        state = {k: v for k, v in item.items() if k not in LLM_CLIENT_KEYS}
-        clients = {k: item[k] for k in LLM_CLIENT_KEYS if k in item}
-        thread_id = f"{state['conversation_id']}-{state.get('last_processed_message_id') or ''}"
+    def _invoke_single(item: dict,
+                extractor_llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
+                resolver_llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
+            ) -> Any:
+        state = item
+        clients = {"extractor_llm_client":extractor_llmclient, 
+                   "resolver_llm_client":resolver_llmclient }
+        thread_id = f"{state['conversation_id']}-{state.get('begin_at_message_id') or ''}:{str(uuid4())}"
         return graph.invoke(state, config={"configurable": {"thread_id": thread_id, **clients}})
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_to_index = {
-            executor.submit(_invoke_single,item): idx for idx, item in enumerate(item_list)
+            executor.submit(_invoke_single, item,
+                            extractor_llmclient=extractor_llmclient,
+                            resolver_llmclient=resolver_llmclient,
+                            ): idx for idx, item in enumerate(item_list)
         }
 
         for future in as_completed(future_to_index):
@@ -80,11 +93,19 @@ def run_graph_batch(
 
 
 
+# if __name__ == '__main__':
 
+#     graph = build_graph()
+#     LLM_MODELS = {"extractor_model": "fake-extractor", "resolver_model": "fake-resolver"}
+#     graph.invoke(
+#                 {"conversation_id": str(uuid4()), "last_processed_message_id": str(uuid4()), 
+#                 **LLM_MODELS},
+#                 config={"configurable": {"extractor_llm_client":object(), 
+#                     "resolver_llm_client":object()}},
+#             )
 
+#     image_bytes = graph.get_graph(xray=True).draw_mermaid_png()
 
-# graph.invoke(
-#     {"conversation_id": cid, "last_processed_message_id": last,
-#      "extractor_model": "...", "resolver_model": "..."},
-#     config={"configurable": {"extractor_llm_client": client, "resolver_llm_client": client}},
-# )
+#     with open("extration_graph.png", "wb") as f:
+#         f.write(image_bytes)
+

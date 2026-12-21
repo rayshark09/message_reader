@@ -12,7 +12,6 @@ def make_node():
         registry = MagicMock()
         return GlobalGraphNode(
             schema_model=MagicMock(),
-            model="gpt-4o-mini",
             llmclient=MagicMock(),
             add_data=add_data,
             add_product=add_product,

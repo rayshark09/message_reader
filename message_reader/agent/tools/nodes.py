@@ -16,6 +16,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 from langchain_core.runnables import RunnableConfig
+from langchain.messages import HumanMessage, SystemMessage, AIMessage
 
 from pydantic import ValidationError
 
@@ -94,6 +95,7 @@ def build_candidate(state: WorkflowState) -> OrderCandidate:
     """Fusionne extraction + décisions de résolution + contexte de conversation."""
     conv = state["conversation"]
     order = state["extraction"].order
+
     if order is None:
         raise ValueError("aucune commande extraite")
 
@@ -117,7 +119,6 @@ def build_candidate(state: WorkflowState) -> OrderCandidate:
         x for x in items
         if any([x.product_mention, x.product_description, x.quantity, x.product_sku])
     ]
-
     cp = conv.counterpart
     if cp.type == "customer":
         customer_id = cp.id
@@ -125,17 +126,18 @@ def build_candidate(state: WorkflowState) -> OrderCandidate:
         customer_id = None
 
     identity = order.identity
-
+    
     return OrderCandidate(
-        conversation_id=conv.conversation_id,
-        customer_id=customer_id,
-        identity=identity,
-        items=items,
-        discount=order.discount,
-        status=order.status,
-        cancel_reason=order.cancel_reason,
-        ambiguities=order.ambiguities,
-    )
+            conversation_id=conv.conversation_id,
+            customer_id=customer_id,
+            identity=identity,
+            items=items,
+            discount=order.discount,
+            status=order.status,
+            cancel_reason=order.cancel_reason,
+            ambiguities=order.ambiguities,
+        )
+    
 
 
 # ===========================================================================
@@ -161,35 +163,35 @@ class Nodes:
         return self._fail(state, step, started, err.code, err.message, err.retryable, stop)
 
     @staticmethod
-    def _structured(openai_client , model, schema, system: str, human: str):
+    def _structured(llmclient, schema, system: str, human: str):
         """Appel LLM à sortie structurée (API Responses d'OpenAI), un réessai.
         Renvoie (instance de `schema` | None, nom d'erreur | None)."""
         last = None
         for _ in range(2):
             try:
-                response = openai_client.responses.parse(
-                    model=model,
-                    instructions=system,
-                    input=human,
-                    text_format=schema,
-                )
-                parsed = response.output_parsed
-                result = schema.model_validate(parsed) if parsed is not None else None
+                structured_llm = llmclient.with_structured_output(schema)
+                messages = [
+                    SystemMessage(system),
+                    HumanMessage(human)
+                ]
+                response = structured_llm.invoke(messages)
+
+                result = schema.model_validate(response) if response is not None else None
                 if result is None:
                     return None, "refusal_or_empty"
                 return result, None
             except ValidationError as err:
                 last = "llm output validation error"
-            except Exception as exc:  # réseau, limite de débit, schéma refusé, sortie tronquée…
+            except Exception as exc:
                 last = type(exc).__name__
         return None, last
 
-    # -----  lecture conversation (MCP) -------------------------------------------------
+    # -----  lecture conversation -------------------------------------------------
     def load_conversation(self, state: WorkflowState) -> dict:
         step, started = "load_conversation", time.monotonic()
         cid = state["conversation_id"]
-        last_message_id = state["last_processed_message_id"]
-        env = get_conversation(cid, last_message_id)
+        begin_at_message_id = state["begin_at_message_id"]
+        env = get_conversation(cid, begin_at_message_id)
 
         if env.status == "error":
             return self._fail_env(state, step, started, env)
@@ -201,16 +203,16 @@ class Nodes:
         conv = _validate(ConversationView, env.data)
         if conv is None:
             return self._fail(state, step, started, ErrorCode.INTERNAL, "réponse invalide")
-        return {"conversation": conv, "trace": [_trace(step, "ok", started)]}
-
-    # -----  lecture catalogue (MCP) ----------------------------------------------------
+        return {"conversation": conv, "trace": [_trace(step, "ok", started)],
+                "last_processed_message_id":conv.last_processed_message_id} 
+    # -----  lecture catalogue  ----------------------------------------------------
     def load_catalogue(self, state: WorkflowState) -> dict:
         step, started = "load_catalogue", time.monotonic()
         env = list_products()
 
         if env.status == "error":
             return self._fail_env(state, step, started, env)
-        raw_products = (env.data or {}).get("products", [])
+        raw_products = (env.data or {}).products or  []
         products = [_validate(ProductView, p) for p in raw_products]
         if not products or any(p is None for p in products):
             return self._fail(state, step, started, ErrorCode.INTERNAL, "catalogue invalide")
@@ -227,7 +229,7 @@ class Nodes:
         if client is None or model is None:
             return self._fail(state, step, started, ErrorCode.INTERNAL, "LLM extracteur non configuré")
         result, err = self._structured(
-            client, model, ExtractionResult, EXTRACTOR_SYSTEM, _json_block("conversation", messages)
+            client, ExtractionResult, EXTRACTOR_SYSTEM, _json_block("conversation", messages)
         )
         if result is None:
             return self._fail(state, step, started, ErrorCode.INTERNAL, err or "extraction", retryable=True)
@@ -268,7 +270,7 @@ class Nodes:
             if client is None or model is None:
                 return self._fail(state, step, started, ErrorCode.INTERNAL, "LLM résolveur non configuré")
             result, err = self._structured(
-                client, model, ResolutionResult, RESOLVER_SYSTEM, human
+                client, ResolutionResult, RESOLVER_SYSTEM, human
             )
             if result is None:
                 return self._fail(state, step, started, ErrorCode.INTERNAL, err or "resolution", retryable=True)
@@ -289,10 +291,10 @@ class Nodes:
     # ----- 5. tri (local) --------------------------------------------------------------------------
     def triage(self, state: WorkflowState) -> dict:
         step, started = "triage", time.monotonic()
-        result = run_triage(state) # TriageResult
+        result = run_triage(state["candidate"], state["catalogue"]) # TriageResult
         return {"triage": result, "trace": [_trace(step, "ok", started, result.outcome.value)]}
 
-    # ----- écriture commande (MCP) --------------------------------------------------------------
+    # ----- écriture commande --------------------------------------------------------------
     def write_order(self, state: WorkflowState) -> dict:
         step, started = "write_order", time.monotonic()
         valid = state["triage"].valid_order
@@ -309,7 +311,7 @@ class Nodes:
             return self._fail(state, step, started, ErrorCode.INTERNAL, "réponse invalide")
         return {"order": order, "trace": [_trace(step, "ok", started)]}
 
-    # -----  écriture warning (MCP) -----------------------------------------------------------------
+    # -----  écriture warning  -----------------------------------------------------------------
     def write_warning(self, state: WorkflowState) -> dict:
         step, started = "write_warning", time.monotonic()
         tri = state["triage"]
@@ -319,17 +321,17 @@ class Nodes:
             payload = state["candidate"].model_dump(mode="json")
             payload["issues"] = [{"field": "order", "reason": "server_rejected"}]
             missing = ["order"]
-
         conv = state["conversation"]
         model = str({"resolver_model": state.get("resolver_model", ""), 
                      "extractor_model": state.get("extractor_model", "")})
         env = create_order_warning(conv.conversation_id,
                                     payload, missing, 
                                     state["last_processed_message_id"],
-                                    model)
+                                  model)
         if env.status == "error":
             return self._fail_env(state, step, started, env)
         warning = _validate(CreateOrderWarningOutput, env.data)
+
         if warning is None:
             return self._fail(state, step, started, ErrorCode.INTERNAL, "réponse invalide")
         return {"warning": warning, "trace": [_trace(step, "ok", started)]}

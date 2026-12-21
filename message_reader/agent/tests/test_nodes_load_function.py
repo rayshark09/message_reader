@@ -56,7 +56,7 @@ def test_build_candidate_raises_when_no_order():
 @patch("agent.tools.nodes.get_conversation")
 def test_load_conversation_ok_noop_and_error(mock_get_conv):
     nodes = Nodes()
-    base_state = {"conversation_id": "10", "last_processed_message_id": "5"}
+    base_state = {"conversation_id": "10", "begin_at_message_id": "5"}
 
     # Cas 1 : nominal (ok)
     mock_get_conv.return_value = ToolResponse(
@@ -100,8 +100,8 @@ def test_load_catalogue_ok_and_invalid_or_empty(mock_list_products):
     # Cas 1 : nominal (ok)
     mock_list_products.return_value = ToolResponse(
         status="ok",
-        data={
-            "products": [
+        data=SimpleNamespace(
+            products= [
                 {
                     "sku": "SKU-1",
                     "title": "Sac",
@@ -111,14 +111,14 @@ def test_load_catalogue_ok_and_invalid_or_empty(mock_list_products):
                     "is_active": True,
                 }
             ]
-        },
+        ),
     )
     res_ok = nodes.load_catalogue(base_state)
     assert len(res_ok["catalogue"]) == 1
     assert res_ok["catalogue"][0].sku == "SKU-1"
 
     # Cas 2 : catalogue vide -> erreur interne
-    mock_list_products.return_value = ToolResponse(status="ok", data={"products": []})
+    mock_list_products.return_value = ToolResponse(status="ok", data=SimpleNamespace(products= []))
     res_empty = nodes.load_catalogue(base_state)
     assert res_empty["reply"].status == "error"
     assert res_empty["errors"][0].code is ErrorCode.INTERNAL
