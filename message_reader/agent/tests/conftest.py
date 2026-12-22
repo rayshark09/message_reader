@@ -1,10 +1,8 @@
-"""Configuration pytest partagée pour les tests du graphe."""
+
 import importlib
 
 import pytest
 
-# ⚠ À ADAPTER : chemin d'import du module qui définit `build_graph` et `run_graph_batch`
-# (le fichier avec `from agent.tools.nodes import Nodes, _stop_or, ...`).
 GRAPH_MODULE = "agent.workflow.graph"
 
 

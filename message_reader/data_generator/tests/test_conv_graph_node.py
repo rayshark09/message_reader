@@ -14,7 +14,6 @@ def node_runner():
     llm_client = MagicMock()
     return ConversationGraphNode(
         llmclient=llm_client,
-        model="gpt-4o-mini",
         schema_model=MagicMock(),
         registry=RunRegistry(),
         products=[],
@@ -34,7 +33,6 @@ def base_state():
         "llm_retry_count": 0,
         "max_llm_retries": 3,
     }
-
 
 
 GROUND_TRUTH = ConversationGroundTruth(
@@ -101,9 +99,7 @@ LLM_RESPONSE_VALID = LLMConversationMessagesResponse(
        return_value="prompt")
 @patch("data_generator.utils.conversation_graph.build_message_ids", return_value=["10_1", "10_2"])
 def test_node_llm_generate_messages_success(mock_ids, mock_prompt, node_runner, base_state):
-    parsed = MagicMock()
-    parsed.model_dump.return_value = LLM_RESPONSE_VALID
-    node_runner.llmclient.responses.parse.return_value = SimpleNamespace(output_parsed=parsed)
+    node_runner.llmclient.with_structured_output.return_value.invoke.return_value = LLM_RESPONSE_VALID
     state = {**base_state, "ground_truth": GROUND_TRUTH}
 
     out = node_runner.node_llm_generate_messages(state)
@@ -117,7 +113,7 @@ def test_node_llm_generate_messages_success(mock_ids, mock_prompt, node_runner, 
        return_value="prompt")
 @patch("data_generator.utils.conversation_graph.build_message_ids", return_value=["10_1"])
 def test_node_llm_generate_messages_empty_response(mock_ids, mock_prompt, node_runner, base_state):
-    node_runner.llmclient.responses.parse.return_value = SimpleNamespace(output_parsed=None)
+    node_runner.llmclient.with_structured_output.return_value.invoke.return_value = None
     state = {**base_state, "ground_truth": GROUND_TRUTH}
 
     out = node_runner.node_llm_generate_messages(state)

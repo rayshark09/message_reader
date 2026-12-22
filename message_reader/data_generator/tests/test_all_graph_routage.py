@@ -37,7 +37,6 @@ def test_build_global_graph_happy_path(
 
     app = build_global_graph(
         schema_model=MagicMock(),
-        model="gpt-4o-mini",
         llmclient=MagicMock(),
         add_data=False,
         add_product=False,
@@ -68,7 +67,6 @@ def test_build_global_graph_happy_path(
 def test_build_global_graph_routes_to_cleanup_on_failure(mock_actors, mock_cleanup):
     app = build_global_graph(
         schema_model=MagicMock(),
-        model="gpt-4o-mini",
         llmclient=MagicMock(),
         add_data=False,
         add_product=False,

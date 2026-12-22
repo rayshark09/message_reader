@@ -1,0 +1,166 @@
+{
+  "CONV-00001": {
+    "conversation_id": "CONV-00001",
+    "outcome": "complete_order",
+    "scenario": "commande_multi_articles",
+    "message_count": 15,
+    "order_ground_truth": {
+      "customer_nom": "Nguyen",
+      "customer_prenom": "Noemie",
+      "customer_phone": "01-06-59-55-38",
+      "customer_email": "noemie.nguyen@example.com",
+      "customer_address": "9983 Satakennankatu, Luumäki, Finland",
+      "items": [
+        {
+          "product_id": "P00002",
+          "sku": "BEA-NAI-NAI-005",
+          "title": "Red Nail Polish",
+          "quantity": 2,
+          "unit_price": "4944.50"
+        }
+      ],
+      "total_amount": "9889.00"
+    }
+  },
+  "CONV-00002": {
+    "conversation_id": "CONV-00002",
+    "outcome": "incomplete_order",
+    "scenario": "quantite_a_confirmer",
+    "message_count": 13,
+    "order_ground_truth": {
+      "customer_nom": "Chapman",
+      "customer_prenom": "Edna",
+      "customer_phone": "02-9509-9539",
+      "customer_email": "edna.chapman@example.com",
+      "customer_address": "8337 Samaritan Dr, Shepparton, Australia",
+      "items": [
+        {
+          "product_id": "P00001",
+          "sku": "BEA-GLA-EYE-002",
+          "title": "Eyeshadow Palette with Mirror",
+          "quantity": null,
+          "unit_price": "10994.50"
+        },
+        {
+          "product_id": "P00002",
+          "sku": "BEA-NAI-NAI-005",
+          "title": "Red Nail Polish",
+          "quantity": null,
+          "unit_price": "4944.50"
+        },
+        {
+          "product_id": "P00004",
+          "sku": "BEA-ESS-ESS-001",
+          "title": "Essence Mascara Lash Princess",
+          "quantity": null,
+          "unit_price": "5494.50"
+        }
+      ],
+      "total_amount": null
+    }
+  },
+  "CONV-00003": {
+    "conversation_id": "CONV-00003",
+    "outcome": "incomplete_order",
+    "scenario": "contact_manquant",
+    "message_count": 11,
+    "order_ground_truth": {
+      "customer_nom": "Hafstad",
+      "customer_prenom": "Tristan",
+      "customer_phone": null,
+      "customer_email": null,
+      "customer_address": "5552 Bodøgata, Larsnes, Norway",
+      "items": [
+        {
+          "product_id": "P00001",
+          "sku": "BEA-GLA-EYE-002",
+          "title": "Eyeshadow Palette with Mirror",
+          "quantity": 2,
+          "unit_price": "10994.50"
+        },
+        {
+          "product_id": "P00003",
+          "sku": "BEA-CHI-LIP-004",
+          "title": "Red Lipstick",
+          "quantity": 1,
+          "unit_price": "7144.50"
+        }
+      ],
+      "total_amount": "29133.50"
+    }
+  },
+  "CONV-00004": {
+    "conversation_id": "CONV-00004",
+    "outcome": "complete_order",
+    "scenario": "commande_multi_articles",
+    "message_count": 10,
+    "order_ground_truth": {
+      "customer_nom": "Nguyen",
+      "customer_prenom": "Noemie",
+      "customer_phone": "01-06-59-55-38",
+      "customer_email": "noemie.nguyen@example.com",
+      "customer_address": "7423 Tunalı Hilmi Cd, Sinop, Turkey",
+      "items": [
+        {
+          "product_id": "P00003",
+          "sku": "BEA-CHI-LIP-004",
+          "title": "Red Lipstick",
+          "quantity": 3,
+          "unit_price": "7144.50"
+        },
+        {
+          "product_id": "P00001",
+          "sku": "BEA-GLA-EYE-002",
+          "title": "Eyeshadow Palette with Mirror",
+          "quantity": 3,
+          "unit_price": "10994.50"
+        },
+        {
+          "product_id": "P00002",
+          "sku": "BEA-NAI-NAI-005",
+          "title": "Red Nail Polish",
+          "quantity": 1,
+          "unit_price": "4944.50"
+        }
+      ],
+      "total_amount": "59361.50"
+    }
+  },
+  "CONV-00005": {
+    "conversation_id": "CONV-00005",
+    "outcome": "incomplete_order",
+    "scenario": "adresse_manquante",
+    "message_count": 11,
+    "order_ground_truth": {
+      "customer_nom": "Llamas",
+      "customer_prenom": "Gabriela",
+      "customer_phone": "(647) 590 3781",
+      "customer_email": "gabriela.llamas@example.com",
+      "customer_address": null,
+      "items": [
+        {
+          "product_id": "P00004",
+          "sku": "BEA-ESS-ESS-001",
+          "title": "Essence Mascara Lash Princess",
+          "quantity": 3,
+          "unit_price": "5494.50"
+        },
+        {
+          "product_id": "P00003",
+          "sku": "BEA-CHI-LIP-004",
+          "title": "Red Lipstick",
+          "quantity": 2,
+          "unit_price": "7144.50"
+        },
+        {
+          "product_id": "P00002",
+          "sku": "BEA-NAI-NAI-005",
+          "title": "Red Nail Polish",
+          "quantity": 2,
+          "unit_price": "4944.50"
+        }
+      ],
+      "total_amount": "40661.50"
+    }
+  }
+}

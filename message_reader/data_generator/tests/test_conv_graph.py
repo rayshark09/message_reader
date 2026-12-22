@@ -27,11 +27,10 @@ def test_build_conversation_graph_happy_path(
     mock_save,
 ):
     llm_client = MagicMock()
-    parsed = MagicMock()
-    parsed.model_dump.return_value = LLMConversationMessagesResponse(
+    response = LLMConversationMessagesResponse(
         conversation_id='64',
         messages= [{"id":"m1", "sender_id": "s1", "content": "  Bonjour  "},])
-    llm_client.responses.parse.return_value = SimpleNamespace(output_parsed=parsed)
+    llm_client.with_structured_output.return_value.invoke.return_value = response
 
     mock_get_404.return_value = SimpleNamespace(id=10)
     mock_validate.return_value = LLMConversationMessagesResponse(
@@ -42,7 +41,6 @@ def test_build_conversation_graph_happy_path(
     app = build_conversation_graph(
         llmclient=llm_client,
         registry=RunRegistry(),
-        model="gpt-4o-mini",
         schema_model=MagicMock(),
     )
 
@@ -72,7 +70,6 @@ def test_build_conversation_graph_stops_on_invalid_ground_truth(mock_get_404, mo
     app = build_conversation_graph(
         llmclient=llm_client,
         registry=RunRegistry(),
-        model="gpt-4o-mini",
         schema_model=MagicMock(),
     )
 

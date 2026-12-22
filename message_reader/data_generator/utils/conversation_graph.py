@@ -19,6 +19,9 @@ from pathlib import Path
 from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.messages import SystemMessage, HumanMessage, AIMessage
 from openai import OpenAI
 
 from django.shortcuts import get_object_or_404
@@ -45,15 +48,13 @@ class ConversationGraphNode:
     `save_messages_fn`) et le schéma Pydantic (`schema_model`) sont injectés.
     """
 
-    def __init__(self,    llmclient: OpenAI,
-                model: str,
-                schema_model: Any,
+    def __init__(self,    llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
                 registry: RunRegistry,
+                schema_model: type[LLMConversationMessagesResponse]=LLMConversationMessagesResponse,
                 products: list[Product] | None = None,
                 db_lock: threading.Lock | None = None,
                 ):
         self.llmclient=llmclient
-        self.model=model
         self.schema_model = schema_model
         self.products=products
         self.db_lock = db_lock
@@ -112,17 +113,18 @@ class ConversationGraphNode:
         retry_count = int(state.get("llm_retry_count", 0))
 
         try:
-            response = self.llmclient.responses.parse(
-                model=self.model,
-                input=prompt,
-                text_format=self.schema_model,
-            )
-            parsed_obj = response.output_parsed
-            if parsed_obj is None:
-                raise ValueError("Réponse structurée vide (output_parsed est None).")
-
-            payload = parsed_obj.model_dump() if hasattr(parsed_obj, "model_dump") else dict(parsed_obj)
-            payload = LLMConversationMessagesResponse.model_validate(payload)
+            structured_llm = self.llmclient.with_structured_output(self.schema_model)
+            messages = [
+                SystemMessage("""Tu es un générateur de conversations réalistes pour une boutique e-commerce.
+                                 Ta tâche est de produire des conversation réaliste à partir des détails fournis
+                                 dans le prompt utilisateur"""),
+                HumanMessage(prompt)
+            ]
+            response = structured_llm.invoke(messages)
+            if response is None:
+                logger.error("La reponse du LLM est vide", exc_info=True)
+                raise ValueError("Réponse structurée vide")
+            payload = LLMConversationMessagesResponse.model_validate(response)
             return {
                 "validated_response": payload,
                 "llm_retry_count": retry_count + 1,
@@ -163,7 +165,7 @@ class ConversationGraphNode:
                 allowed_sender_ids=allowed_senders,
                 expected_conversation_id=state["conversation_id"],
             )
-            # checked_dict = checked.model_dump() if hasattr(checked, "model_dump") else dict(checked)
+
             return {
                 "validated_response": checked,
                 "messages_valid": True,
@@ -241,14 +243,13 @@ class ConversationGraphNode:
 
 
 
-def build_conversation_graph(llmclient: OpenAI,
-                model: str,
-                schema_model: Any,
-                registry:RunRegistry,
+def build_conversation_graph(llmclient: ChatOpenAI | ChatGoogleGenerativeAI,
+                registry: RunRegistry,
+                schema_model: type[LLMConversationMessagesResponse]=LLMConversationMessagesResponse,
                 products: list[Product] | None = None,
                 db_lock: threading.Lock | None = None,
                 ):
-    node = ConversationGraphNode(llmclient=llmclient, model=model, schema_model=schema_model,
+    node = ConversationGraphNode(llmclient=llmclient, schema_model=schema_model,
                     registry=registry, products=products, db_lock=db_lock)
     
     builder = StateGraph(ConversationGraphState)

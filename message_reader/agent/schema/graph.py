@@ -1,13 +1,4 @@
-"""
-État partagé du graphe LangGraph : le « magasin » du workflow.
 
-Principes :
-- Les données circulent par l'état, jamais par le LLM. Chaque étape lit et écrit ses champs.
-- Une seule étape écrit chaque champ (voir WRITERS). Seules `trace` et `errors` s'accumulent.
-- Le LLM orchestrateur ne voit JAMAIS l'état brut (il contient du texte de visiteurs, non fiable) :
-  il reçoit `orchestrator_view(state)`.
-- Une étape peut terminer le run plus tôt en écrivant directement `reply`.
-"""
 from __future__ import annotations
 
 import operator
@@ -55,7 +46,7 @@ class StepError(_Base):
 # ===========================================================================
 class WorkflowInput(TypedDict):
     conversation_id: str
-    last_processed_message_id: str | None
+    begin_at_message_id: str | None
     extractor_model: str
     resolver_model: str
 
@@ -63,11 +54,13 @@ class WorkflowInput(TypedDict):
 class WorkflowOutput(TypedDict):
     reply: WorkflowReply
     trace: list[StepTrace]
+    errors: list[StepError]
 
 
 class WorkflowState(TypedDict, total=False):
     conversation_id: str
-    last_processed_message_id: str | None
+    begin_at_message_id: str | None
+    last_processed_message_id: str | None # écris lors de load conversation
     conversation: ConversationView | None # écris lors de load conversation
     catalogue: list[ProductView] | None # lors de load catalog
     extractor_model: str

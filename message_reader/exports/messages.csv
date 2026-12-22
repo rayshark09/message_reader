@@ -1,0 +1,61 @@
+id,conversation,sender,content
+M-CONV-00001-001,Conversation CONV-00001,customer : SI-C00002,"Bonjour, je souhaite commander du vernis a ongles."
+M-CONV-00001-002,Conversation CONV-00001,employee : SI-E00001,Bonjour Noemie ! Je peux vous aider avec cela. Quel produit exact recherchez-vous ?
+M-CONV-00001-003,Conversation CONV-00001,customer : SI-C00002,"Je cherche le Red Nail Polish, reference BEA-NAI-NAI-005."
+M-CONV-00001-004,Conversation CONV-00001,employee : SI-E00001,C'est bien note. Combien d'exemplaires de ce vernis souhaitez-vous commander ?
+M-CONV-00001-005,Conversation CONV-00001,customer : SI-C00002,J'en voudrais 2 exemplaires s'il vous plait.
+M-CONV-00001-006,Conversation CONV-00001,employee : SI-E00001,"Parfait. Le prix unitaire est de 4944.50, ce qui fait un total de 9889.00 pour les deux."
+M-CONV-00001-007,Conversation CONV-00001,customer : SI-C00002,"D'accord, c'est bien note pour le montant. Pouvons-nous proceder a la commande ?"
+M-CONV-00001-008,Conversation CONV-00001,employee : SI-E00001,Avec plaisir. J'ai besoin de confirmer vos coordonnees pour la livraison.
+M-CONV-00001-009,Conversation CONV-00001,customer : SI-C00002,"Bien sur, voici mon adresse : 9983 Satakennankatu, Luum&auml;ki, Finland."
+M-CONV-00001-010,Conversation CONV-00001,employee : SI-E00001,C'est enregistre. Pouvez-vous me confirmer votre numero de telephone et votre email ?
+M-CONV-00001-011,Conversation CONV-00001,customer : SI-C00002,Mon telephone est le 01-06-59-55-38 et mon email est noemie.nguyen@example.com.
+M-CONV-00001-012,Conversation CONV-00001,employee : SI-E00001,Merci Noemie Nguyen. Je recapitule : 2 Red Nail Polish (BEA-NAI-NAI-005) pour un total de 9889.00.
+M-CONV-00001-013,Conversation CONV-00001,customer : SI-C00002,"Tout est tout a fait correct, vous pouvez valider."
+M-CONV-00001-014,Conversation CONV-00001,employee : SI-E00001,Votre commande est desormais validee avec succes. Un econfirmation va vous etre envoyee.
+M-CONV-00001-015,Conversation CONV-00001,customer : SI-C00002,"Merci beaucoup pour votre aide efficace, bonne journee !"
+M-CONV-00002-001,Conversation CONV-00002,visitor : SI-V00003,"Bonjour, je souhaite passer une commande pour plusieurs produits cosm&eacute;tiques."
+M-CONV-00002-002,Conversation CONV-00002,employee : SI-E00001,"Bonjour Edna. C'est bien not&eacute;, je peux vous aider avec cela. Pourriez-vous me confirmer les quantit&eacute;s souhait&eacute;es pour chaque article ?"
+M-CONV-00002-003,Conversation CONV-00002,visitor : SI-V00003,Bien s&ucirc;r. Je m'int&eacute;resse &agrave; la palette Eyeshadow Palette with Mirror.
+M-CONV-00002-004,Conversation CONV-00002,employee : SI-E00001,Tr&egrave;s bien. Quel est le SKU exact ou la r&e9f&e9rence pour votre suivi ?
+M-CONV-00002-005,Conversation CONV-00002,visitor : SI-V00003,C'est le BEA-GLA-EYE-002 au prix unitaire de 10994.50.
+M-CONV-00002-006,Conversation CONV-00002,employee : SI-E00001,"Parfait. Et concernant les autres articles, le Red Nail Polish (BEA-NAI-NAI-005) et l'Essence Mascara Lash Princess (BEA-ESS-ESS-001), combien en voulez-vous ?"
+M-CONV-00002-007,Conversation CONV-00002,visitor : SI-V00003,Je ne suis pas encore fix&eacute;e sur les quantit&eacute;s exactes pour l'instant.
+M-CONV-00002-008,Conversation CONV-00002,employee : SI-E00001,"D'accord, je comprends. Vos coordonn&eacute;es sont bien Edna Chapman, 8337 Samaritan Dr, Shepparton, Australia ?"
+M-CONV-00002-009,Conversation CONV-00002,visitor : SI-V00003,"Oui, c'est bien cela. Mon email est edna.chapman@example.com et mon t&eacute;l&eacute;phone le 02-9509-9539."
+M-CONV-00002-010,Conversation CONV-00002,employee : SI-E00001,"Merci pour la confirmation. Sans les quantit&eacute;s, je ne peux pas calculer le montant total ni finaliser la commande imm&eacute;diatement."
+M-CONV-00002-011,Conversation CONV-00002,visitor : SI-V00003,Je r&e9fl&e9chis aux quantit&eacute;s et je reviens vers vous rapidement pour finaliser.
+M-CONV-00002-012,Conversation CONV-00002,employee : SI-E00001,"Tr&egrave;s bien Edna. Prenez le temps n&e9cessaire, je reste &agrave; votre disposition."
+M-CONV-00002-013,Conversation CONV-00002,visitor : SI-V00003,Merci beaucoup pour votre aide. Bonne journ&eacute;e !
+M-CONV-00003-001,Conversation CONV-00003,visitor : SI-V00001,"Bonjour, je souhaite commander 2 palettes de maquillage avec miroir et un rouge à lèvres rouge."
+M-CONV-00003-002,Conversation CONV-00003,employee : SI-E00002,Bonjour Tristan ! C'est bien noté. Pourriez-vous me confirmer votre adresse complète de livraison ?
+M-CONV-00003-003,Conversation CONV-00003,visitor : SI-V00001,"Oui, c'est le 5552 Bodøgata, Larsnes, Norway."
+M-CONV-00003-004,Conversation CONV-00003,employee : SI-E00002,"Parfait, merci. Le total s'élève à 29133.50. Pour finaliser la commande, j'aurais besoin de votre numéro de téléphone et de votre adresse email."
+M-CONV-00003-005,Conversation CONV-00003,visitor : SI-V00001,Je ne souhaite pas donner mon numéro de téléphone pour l'instant.
+M-CONV-00003-006,Conversation CONV-00003,employee : SI-E00002,"Je comprends, mais le numéro de téléphone est obligatoire pour que le transporteur puisse vous contacter en cas de besoin lors de la livraison."
+M-CONV-00003-007,Conversation CONV-00003,visitor : SI-V00001,"Et concernant mon email, est-ce obligatoire aussi ?"
+M-CONV-00003-008,Conversation CONV-00003,employee : SI-E00002,"Oui, l'adresse email est indispensable pour vous envoyer la confirmation de commande et le suivi de livraison."
+M-CONV-00003-009,Conversation CONV-00003,visitor : SI-V00001,Je préfère ne pas fournir ces informations personnelles pour le moment.
+M-CONV-00003-010,Conversation CONV-00003,employee : SI-E00002,"Sans ces informations de contact, il nous est malheureusement impossible de valider et d'expédier votre commande."
+M-CONV-00003-011,Conversation CONV-00003,visitor : SI-V00001,"D'accord, je réfléchis et je reviendrai vers vous plus tard si besoin. Au revoir."
+M-CONV-00004-001,Conversation CONV-00004,customer : SI-C00002,"Bonjour, je souhaite commander plusieurs articles de maquillage : 3 rouges à lèvres Red Lipstick, 3 palettes Eyeshadow Palette with Mirror et 1 vernis Red Nail Polish."
+M-CONV-00004-002,Conversation CONV-00004,employee : SI-E00002,"Bonjour Noemie ! C'est bien noté. Pour récapituler : 3 Red Lipstick (7144.50 l'unité), 3 Eyeshadow Palette with Mirror (10994.50 l'unité) et 1 Red Nail Polish (4944.50)."
+M-CONV-00004-003,Conversation CONV-00004,customer : SI-C00002,"Oui, c'est exact. Quel est le montant total de la commande s'il vous plaît ?"
+M-CONV-00004-004,Conversation CONV-00004,employee : SI-E00002,Le montant total de votre commande s'élève à 59361.50.
+M-CONV-00004-005,Conversation CONV-00004,customer : SI-C00002,"Parfait. Je vous confirme mes coordonnées : Noemie Nguyen, email noemie.nguyen@example.com et téléphone 01-06-59-55-38."
+M-CONV-00004-006,Conversation CONV-00004,employee : SI-E00002,Merci pour ces informations. Pourriez-vous me confirmer votre adresse de livraison complète ?
+M-CONV-00004-007,Conversation CONV-00004,customer : SI-C00002,"Bien sûr, l'adresse est : 7423 Tunalı Hilmi Cd, Sinop, Turkey."
+M-CONV-00004-008,Conversation CONV-00004,employee : SI-E00002,C'est enregistré. Je procède à la validation définitive de votre commande.
+M-CONV-00004-009,Conversation CONV-00004,customer : SI-C00002,Merci beaucoup pour votre aide et votre réactivité !
+M-CONV-00004-010,Conversation CONV-00004,employee : SI-E00002,Avec plaisir Noemie. Votre commande est complétée avec succès. Bonne journée et à bientôt sur notre boutique !
+M-CONV-00005-001,Conversation CONV-00005,visitor : SI-V00002,"Bonjour, je souhaite passer une commande pour plusieurs produits cosmétiques."
+M-CONV-00005-002,Conversation CONV-00005,employee : SI-E00001,Bonjour Gabriela ! C'est avec plaisir. Que puis-je faire pour vous ?
+M-CONV-00005-003,Conversation CONV-00005,visitor : SI-V00002,"Je voudrais 3 mascaras Essence Mascara Lash Princess, 2 rouges à lèvres Red Lipstick et 2 vernis Red Nail Polish."
+M-CONV-00005-004,Conversation CONV-00005,employee : SI-E00001,"Très bien. J'ai bien noté : 3x Essence Mascara Lash Princess, 2x Red Lipstick et 2x Red Nail Polish. Le montant total s'élève à 40661,50."
+M-CONV-00005-005,Conversation CONV-00005,visitor : SI-V00002,"Parfait, c'est bien cela. Mon email est gabriela.llamas@example.com et mon téléphone est le (647) 590 3781."
+M-CONV-00005-006,Conversation CONV-00005,employee : SI-E00001,Merci pour ces informations de contact. Il me manque maintenant votre adresse de livraison pour finaliser la commande.
+M-CONV-00005-007,Conversation CONV-00005,visitor : SI-V00002,"Oh, je vois. Attendez, je ne suis pas sûre de vouloir l'indiquer tout de suite."
+M-CONV-00005-008,Conversation CONV-00005,employee : SI-E00001,"Je comprends. Sans votre adresse, je ne peux malheureusement pas enregistrer définitivement la livraison de vos produits."
+M-CONV-00005-009,Conversation CONV-00005,visitor : SI-V00002,Je vais y réfléchir et je reviendrai vers vous plus tard pour finaliser cela.
+M-CONV-00005-010,Conversation CONV-00005,employee : SI-E00001,"Très bien Gabriela, prenez le temps qu'il vous faut. Je reste à votre disposition si vous avez des questions."
+M-CONV-00005-011,Conversation CONV-00005,visitor : SI-V00002,"Merci beaucoup pour votre aide, bonne journée !"

@@ -1,8 +1,3 @@
-"""
-Schémas Pydantic (v2) du workflow, en trois couches :
-
-1. Extraction  : ce que le LLM extracteur produit. Tolérant (tout est optionnel).
-"""
 
 from __future__ import annotations
 

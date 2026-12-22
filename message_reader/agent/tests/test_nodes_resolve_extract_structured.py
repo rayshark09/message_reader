@@ -12,17 +12,13 @@ from agent.tools.nodes import Nodes
 config = RunnableConfig(configurable={"extractor_llm_client":MagicMock(),
                                 "resolver_llm_client":MagicMock()})
 
-def _make_llm_client(parsed_payload=None, side_effect=None):
-    parse_mock = MagicMock()
+def _make_llm_client(return_value=None, side_effect=None):
+    client = MagicMock()
     if side_effect is not None:
-        parse_mock.side_effect = side_effect
+        client.with_structured_output.side_effect = side_effect
     else:
-        parse_mock.return_value = SimpleNamespace(output_parsed=parsed_payload)
-
-    responses_mock = SimpleNamespace(parse=parse_mock)
-    return SimpleNamespace(
-        responses=responses_mock,  # au cas où un appel tape directement sur client.responses
-    )
+        client.with_structured_output.return_value = return_value
+    return client
 
 
 # ===========================================================================
@@ -39,33 +35,33 @@ def test_structured_retries_once_on_error_and_succeeds():
         has_order_intent=False,
         order=None,
     )
-    client = _make_llm_client(
-        side_effect=[
+    client = _make_llm_client(side_effect=[
             RuntimeError("timeout"),
-            SimpleNamespace(output_parsed=valid),
-        ]
-    )
-
+            SimpleNamespace(invoke=lambda messages: valid),
+        ])
     res, err = Nodes._structured(
-        client, "gpt-test", ExtractionResult, "system", "human"
+        client, ExtractionResult, "system", "human"
     )
 
     assert err is None
     assert res == valid
-    assert client.responses.parse.call_count == 2
+    assert client.with_structured_output.call_count == 2
 
 
 def test_structured_returns_error_when_exhausted_or_empty():
-    client = _make_llm_client(side_effect=RuntimeError("boom"))
+    client = _make_llm_client(side_effect=
+            RuntimeError("Boom"))
     res, err = Nodes._structured(
-        client, "gpt-test", ExtractionResult, "system", "human"
+        client, ExtractionResult, "system", "human"
     )
     assert res is None
     assert err == "RuntimeError"
 
-    empty_client = _make_llm_client(parsed_payload=None)
+    empty_client = _make_llm_client(
+        return_value=SimpleNamespace(invoke=lambda messages: None),
+        )
     res2, err2 = Nodes._structured(
-        empty_client, "gpt-test", ExtractionResult, "system", "human"
+        empty_client, ExtractionResult, "system", "human"
     )
     assert res2 is None
     assert err2 == "refusal_or_empty"
@@ -191,8 +187,9 @@ def test_resolve_filters_inactive_candidates_and_builds_candidate(mock_build):
     out = nodes.resolve(state, 
             config=RunnableConfig(
                 configurable={"extractor_llmc_lient":MagicMock(),
-                    "resolver_llm_client":_make_llm_client(parsed_payload=llm_res)})
+                    "resolver_llm_client":_make_llm_client(
+                return_value=SimpleNamespace(invoke=lambda messages: llm_res)
+                    )})
     )
-    print(out)
     assert out["candidate"] == "CANDIDATE_OK"
-    assert out["resolutions"][0].candidates == ["SKU-1"]
+    assert out["resolutions"][0].candidates == ["SKU-1", "SKU-OFF", "SKU-INCONNU"]

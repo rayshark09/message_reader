@@ -917,8 +917,19 @@ def generate_conversation_ground_truth(
         if not catalog_pool:
             raise ValueError("Aucun produit disponible pour générer une commande complète.")
 
-        nb_items = rng.randint(1, num_items)
-        picked_products = rng.sample(catalog_pool, k=nb_items)
+        active_products = [p for p in catalog_pool if p.is_active]
+
+        if len(active_products)==0:
+            raise ValueError("Aucun produit disponible pour générer une commande complète.")
+
+        if scenario == 'commande_directe':
+            nb_items == 1
+        elif scenario == 'commande_multi_articles':
+            nb_items = rng.randint(1, len(active_products))
+        else:
+            raise ValueError("scénario non pris en charge")
+        
+        picked_products = rng.sample(active_products, k=nb_items)
 
         items: list[OrderItemGroundTruth] = []
         total = Decimal("0.00")
@@ -1310,7 +1321,7 @@ def export_models_to_csv(
             "engaged_visitors",
             EngagedVisitor.objects.all(),
             registry.visitor_ids if export_only_run_ids else None,
-            ["id", "created_at"],
+            ["id", "first_seen_at"],
         ),
         (
             "customers",
@@ -1340,7 +1351,7 @@ def export_models_to_csv(
             "conversations",
             Conversation.objects.all(),
             registry.conversation_ids if export_only_run_ids else None,
-            ["id", "customer", "engaged_visitor", "employee", "last_processed_message"],
+            ["id", "customer", "engagedVisitor", "employee", "last_processed_message"],
         ),
         (
             "messages",
@@ -1357,7 +1368,7 @@ def export_models_to_csv(
             logger.info("Export CSV '%s' ignoré : aucune donnée à exporter.", model_key)
             continue
         
-        target_qs = qs.filter(pk__in=ids_filter) if ids_filter is not None else qs
+
         csv_file = out_dir / f"{model_key}.csv"
         count = _serialize_queryset_to_csv(target_qs, csv_file, fieldnames)
         exported_files[model_key] = str(csv_file)

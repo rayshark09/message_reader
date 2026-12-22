@@ -1,14 +1,4 @@
-"""
-Logique des deux outils d'écriture. Principes :
 
-- Le serveur est l'autorité : il revalide tout (ValidOrder est déjà validé par Pydantic à
-  l'entrée, on revérifie ici ce qui dépend de la base) et calcule unit_price, total_amount,
-  payment_status, created_at.
-- Idempotence : un rejeu (même conversation + même message déclencheur) renvoie
-  l'objet existant avec already_existed=True, sans effet de bord.
-- Effets de bord garantis par le code, dans la MÊME transaction que l'écriture :
-  curseur last_processed_message, Notification, WorkflowRun.
-"""
 import json
 import time
 from decimal import Decimal
@@ -69,7 +59,7 @@ def _log_run(conv_id, outcome: str, started: float,  model: str,error: str = "")
 
 def _advance_cursor(conv: Conversation, last_processed_message_id: str) -> None:
     """Fait avancer last_processed_message, jamais en arrière."""
-    current = conv.last_processed_message
+    current = conv.last_processed_message or None
     if current is None or current.id != last_processed_message_id:
         conv.last_processed_message = get_object_or_404(
             Message,
@@ -107,7 +97,7 @@ def _insert_order(inp: ValidOrder, conv_id,
         return existing, True
 
     # Le client enregistré est déterminé par la conversation, pas par le LLM.
-    if vo.customer_id is not None and vo.customer_id != conv.customer.id:
+    if vo.customer_id is not None and vo.customer_id != conv.customer_id:
         raise _Reject(ErrorCode.VALIDATION_FAILED, "customer_id incohérent avec la conversation")
     
     # Chaque SKU doit exister ET être actif.
@@ -168,7 +158,7 @@ def _insert_order(inp: ValidOrder, conv_id,
 
 def insert_order(inp: CreateOrderInput, last_processed_message_id, model) -> ToolResponse[CreateOrderOutput]:
     started = time.monotonic()
-    vo = inp
+    vo = inp.valid_order
 
     conv = get_object_or_404(
         Conversation,
@@ -200,7 +190,12 @@ def insert_order(inp: CreateOrderInput, last_processed_message_id, model) -> Too
         with transaction.atomic():
             _log_run(conv.id, WorkflowRun.Outcome.ERROR, started, error="db_constraint", model=model)
         return fail(ErrorCode.VALIDATION_FAILED, "contrainte de base violée")
+    except Exception as err:
 
+        with transaction.atomic():
+            _log_run(conv.id, WorkflowRun.Outcome.ERROR, started, error=f"{err}", model=model)
+        return fail(ErrorCode.VALIDATION_FAILED, f"{err}")
+    
     return ok(_order_output(order, existed))
 
 
@@ -248,14 +243,21 @@ def insert_order_warning(inp: CreateOrderWarningInput, last_processed_message_id
                 conversation=conv
             )
 
+
             Notification.objects.create(
                 content=content, conversation=conv
             )
+
             _log_run(conv.id, WorkflowRun.Outcome.INCOMPLETE, started, model=model)
+
     except IntegrityError as e:
-        raise e
         with transaction.atomic():
             _log_run(conv.id, WorkflowRun.Outcome.ERROR, started, error="db_constraint", model=model)
-        return fail(ErrorCode.VALIDATION_FAILED, "contrainte de base violée")
+        return fail(ErrorCode.VALIDATION_FAILED, "contrainte de base violée")    
+    except Exception as e:
+        with transaction.atomic():
+            _log_run(conv.id, WorkflowRun.Outcome.ERROR, started, 
+                     error="Une erreur a été rencontré lors de l'ecriture du warning", model=model)
+        return fail(ErrorCode.VALIDATION_FAILED, "Une erreur a été rencontré lors de l'ecriture du warning")
 
     return reply(warning, False)

@@ -1,8 +1,4 @@
-"""
-Logique métier des deux outils de lecture. Fonctions synchrones et pures côté MCP :
-elles prennent des schémas Pydantic, renvoient une ToolResponse, et n'écrivent rien.
-Testables sans serveur MCP (django.test.TestCase suffit).
-"""
+
 from django.db.models import Q
 
 from agent.models import Conversation, Message, Product, SenderIdentity

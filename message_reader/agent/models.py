@@ -169,6 +169,8 @@ class SenderIdentity(models.Model):
             ),
         ]
 
+    def __str__(self):
+        return f"{self.sender_type} : {self.id}"
 
 # ----------------------------------------- Catalogue -----------------------------------------------
 
@@ -378,3 +380,5 @@ class NotificationContent(UUIDModel):
                 ),
             ),
         ]
+    def __str__(self):
+        return f"{self.type}-{self.created_at}"

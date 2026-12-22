@@ -1,0 +1,6 @@
+id,sku,title,price,is_active,category
+P00001,BEA-GLA-EYE-002,Eyeshadow Palette with Mirror,10994.50,True,beauty
+P00002,BEA-NAI-NAI-005,Red Nail Polish,4944.50,True,beauty
+P00003,BEA-CHI-LIP-004,Red Lipstick,7144.50,True,beauty
+P00004,BEA-ESS-ESS-001,Essence Mascara Lash Princess,5494.50,False,beauty
+P00005,BEA-VEL-POW-003,Powder Canister,8244.50,False,beauty
