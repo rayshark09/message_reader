@@ -97,7 +97,7 @@ def _insert_order(inp: ValidOrder, conv_id,
         return existing, True
 
     # Le client enregistré est déterminé par la conversation, pas par le LLM.
-    if vo.customer_id is not None and vo.customer_id != conv.customer.id:
+    if vo.customer_id is not None and vo.customer_id != conv.customer_id:
         raise _Reject(ErrorCode.VALIDATION_FAILED, "customer_id incohérent avec la conversation")
     
     # Chaque SKU doit exister ET être actif.
@@ -158,7 +158,7 @@ def _insert_order(inp: ValidOrder, conv_id,
 
 def insert_order(inp: CreateOrderInput, last_processed_message_id, model) -> ToolResponse[CreateOrderOutput]:
     started = time.monotonic()
-    vo = inp
+    vo = inp.valid_order
 
     conv = get_object_or_404(
         Conversation,
@@ -190,7 +190,12 @@ def insert_order(inp: CreateOrderInput, last_processed_message_id, model) -> Too
         with transaction.atomic():
             _log_run(conv.id, WorkflowRun.Outcome.ERROR, started, error="db_constraint", model=model)
         return fail(ErrorCode.VALIDATION_FAILED, "contrainte de base violée")
+    except Exception as err:
 
+        with transaction.atomic():
+            _log_run(conv.id, WorkflowRun.Outcome.ERROR, started, error=f"{err}", model=model)
+        return fail(ErrorCode.VALIDATION_FAILED, f"{err}")
+    
     return ok(_order_output(order, existed))
 
 

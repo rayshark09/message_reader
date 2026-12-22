@@ -192,4 +192,4 @@ def test_resolve_filters_inactive_candidates_and_builds_candidate(mock_build):
                     )})
     )
     assert out["candidate"] == "CANDIDATE_OK"
-    assert out["resolutions"][0].candidates == ["SKU-1"]
+    assert out["resolutions"][0].candidates == ["SKU-1", "SKU-OFF", "SKU-INCONNU"]

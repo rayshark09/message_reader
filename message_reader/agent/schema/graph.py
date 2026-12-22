@@ -60,7 +60,7 @@ class WorkflowOutput(TypedDict):
 class WorkflowState(TypedDict, total=False):
     conversation_id: str
     begin_at_message_id: str | None
-    last_processed_message_id: str | None
+    last_processed_message_id: str | None # écris lors de load conversation
     conversation: ConversationView | None # écris lors de load conversation
     catalogue: list[ProductView] | None # lors de load catalog
     extractor_model: str

@@ -9,10 +9,6 @@ from dotenv import load_dotenv
 
 import django
 
-# PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-# if str(PROJECT_ROOT) not in sys.path:
-#     sys.path.insert(0, str(PROJECT_ROOT))
-
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "message_reader.settings")
 
 django.setup()
@@ -58,7 +54,7 @@ if __name__ == '__main__' :
         raise Exception("Le client LLM n'a pas pu être créé")
     graph = build_graph()
 
-    convs = list(Conversation.objects.order_by("created_at")[:4])
+    convs = list(Conversation.objects.order_by("created_at")[:5])
 
     input = [{
         "conversation_id": conv.id,

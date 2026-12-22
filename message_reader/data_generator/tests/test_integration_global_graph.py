@@ -56,7 +56,7 @@ def test_global_graph_integration_single_item(tmp_path: Path):
             "nb_employees": 1,
             "nb_visitors": 1,
             "nb_conversations": 1,
-            "nb_products": 1,
+            "nb_products": 2,
             "max_llm_retries": 1,
             "max_workers": 1,
             "output_dir": str(output_dir),

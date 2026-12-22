@@ -1,8 +1,4 @@
 """
-Outil de tri : fonction pure et déterministe (aucun accès base, aucun appel LLM).
-
-    triage(candidate, catalogue) -> TriageResult
-
 - COMPLETE   : toutes les règles passent → valid_order prêt pour create_order
 - INCOMPLETE : au moins un champ manque ou est douteux → partial_payload + missing_fields
 - NO_ORDER   : candidat entièrement vide, rien à faire valider

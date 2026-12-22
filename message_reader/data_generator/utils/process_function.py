@@ -917,8 +917,19 @@ def generate_conversation_ground_truth(
         if not catalog_pool:
             raise ValueError("Aucun produit disponible pour générer une commande complète.")
 
-        nb_items = rng.randint(1, num_items)
-        picked_products = rng.sample(catalog_pool, k=nb_items)
+        active_products = [p for p in catalog_pool if p.is_active]
+
+        if len(active_products)==0:
+            raise ValueError("Aucun produit disponible pour générer une commande complète.")
+
+        if scenario == 'commande_directe':
+            nb_items == 1
+        elif scenario == 'commande_multi_articles':
+            nb_items = rng.randint(1, len(active_products))
+        else:
+            raise ValueError("scénario non pris en charge")
+        
+        picked_products = rng.sample(active_products, k=nb_items)
 
         items: list[OrderItemGroundTruth] = []
         total = Decimal("0.00")
@@ -1328,7 +1339,7 @@ def export_models_to_csv(
             "sender_identities",
             SenderIdentity.objects.all(),
             registry.sender_identity_ids if export_only_run_ids else None,
-            ["id", "sender_type", "engagedVisitor", "customer", "employee"],
+            ["id", "sender_type", "engaged_visitor", "customer", "employee"],
         ),
         (
             "products",
@@ -1340,7 +1351,7 @@ def export_models_to_csv(
             "conversations",
             Conversation.objects.all(),
             registry.conversation_ids if export_only_run_ids else None,
-            ["id", "customer", "engaged_visitor", "employee", "last_processed_message"],
+            ["id", "customer", "engagedVisitor", "employee", "last_processed_message"],
         ),
         (
             "messages",

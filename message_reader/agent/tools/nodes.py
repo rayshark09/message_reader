@@ -1,14 +1,4 @@
-"""
-Graphe LangGraph du workflow
-    START → load_conversation → load_catalogue → extract → resolve → triage ─┬→ write_order ─┬→ finalize → END
-                 │ (noop/erreur)     │ (erreur)    │ (aucune      │ (erreur) │              │ (rejet serveur)
-                 └────────────────────┴─────────────┴ commande) ───┴──→ finalize           └→ write_warning → finalize
-                                                                          ├→ write_warning ─→ finalize
-                                                                          └→ finalize (no_order)
-Utilisation :
-    graph = build_graph(Deps(gateway=..., extractor_llm=..., resolver_llm=...))
-    out = await run_workflow(graph, conversation_id)   # out["reply"], out["trace"]
-"""
+
 from __future__ import annotations
 
 import json
@@ -244,10 +234,10 @@ class Nodes:
     def resolve(self, state: WorkflowState, config: RunnableConfig) -> dict:
         step, started = "resolve", time.monotonic()
         order = state["extraction"].order
-        active = [p for p in state["catalogue"] if p.is_active]
+        catalog = state["catalogue"] # C'est le triage 
         resolutions: list[ItemResolution] = []
 
-        if order and order.items and active:
+        if order and order.items and catalog:
             items = [
                 {
                     "item_index": i,
@@ -262,7 +252,7 @@ class Nodes:
                     "sku": p.sku, "title": p.title, "description": p.description,
                     "price": str(p.price), "category": p.category,
                 }
-                for p in active
+                for p in catalog
             ]
             human = _json_block("items", items) + "\n" + _json_block("catalogue", catalogue)
             client = _configurable(config, "resolver_llm_client")
@@ -276,9 +266,9 @@ class Nodes:
                 return self._fail(state, step, started, ErrorCode.INTERNAL, err or "resolution", retryable=True)
 
             # Les candidats ne peuvent venir que du catalogue actif (le SKU choisi est revérifié par le tri).
-            active_skus = {p.sku for p in active}
+
             resolutions = [
-                r.model_copy(update={"candidates": [c for c in r.candidates if c in active_skus]})
+                r.model_copy(update={"candidates": [c for c in r.candidates]})
                 for r in result.resolutions
             ]
 

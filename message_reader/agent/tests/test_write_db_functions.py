@@ -8,8 +8,9 @@ from django.test import TestCase
 from agent.models import ( Conversation, Employee, SenderIdentity, Customer, 
                           Message, Notification, Order, OrderItem, 
                           OrderWarning, Product, WorkflowRun)
-from agent.schema.tools import ErrorCode, CreateOrderWarningInput
+from agent.schema.tools import CreateOrderInput, ErrorCode, CreateOrderWarningInput
 from agent.schema.validation import ValidOrder, ValidOrderItem
+from agent.tools.call_db import create_order
 from agent.tools.write_db_functions import (
     MAX_PAYLOAD_BYTES,
     insert_order,
@@ -54,7 +55,7 @@ class WriteDbFunctionsMinimalTests(TestCase):
             cancel_reason="",
             items=[ValidOrderItem(product_sku=sku, quantity=qty)],
         )
-        return vo
+        return CreateOrderInput(valid_order=vo)
 
     def test_insert_order_creates_order_items_cursor_notification_and_run(self):
         inp = self._make_order_input() # subtotal=2000, discount=200 -> total=1800
@@ -72,6 +73,18 @@ class WriteDbFunctionsMinimalTests(TestCase):
         self.assertEqual(self.conv.last_processed_message_id, self.msg1.id)
         self.assertEqual(Notification.objects.filter(conversation=self.conv).count(), 1)
         self.assertEqual(WorkflowRun.objects.filter(conversation=self.conv).count(), 1)
+
+    def test_create_order_tool_writes_wrapped_valid_order(self):
+        inp = self._make_order_input()
+
+        res = create_order(
+            inp.valid_order,
+            last_processed_message_id=self.msg1.id,
+            model="gpt-test",
+        )
+
+        self.assertEqual(res.status, "ok")
+        self.assertEqual(Order.objects.count(), 1)
 
     def test_insert_order_is_idempotent_without_side_effects(self):
         inp = self._make_order_input()
@@ -102,6 +115,36 @@ class WriteDbFunctionsMinimalTests(TestCase):
         self.assertFalse(bad_discount.status=="ok")
         self.assertEqual(bad_discount.error.code, ErrorCode.VALIDATION_FAILED)
         self.assertEqual(Order.objects.count(), 0)
+
+    def test_insert_order_rejects_customer_id_for_visitor_without_attribute_error(self):
+        from agent.models import EngagedVisitor
+
+        visitor = EngagedVisitor.objects.create(
+            id="visitor-1",
+            session_id="visitor-session-1",
+        )
+        conversation = Conversation.objects.create(
+            id="visitor-conv",
+            engagedVisitor=visitor,
+            employee=self.employee,
+        )
+        valid_order = ValidOrder(
+            conversation_id=conversation.id,
+            customer_id=self.customer.id,
+            customer_nom="Diop",
+            customer_prenom="Awa",
+            customer_phone="221775437281",
+            items=[ValidOrderItem(product_sku="SKU-1", quantity=1)],
+        )
+
+        res = insert_order(
+            CreateOrderInput(valid_order=valid_order),
+            last_processed_message_id=self.msg1.id,
+            model="gpt-test",
+        )
+
+        self.assertEqual(res.status, "error")
+        self.assertEqual(res.error.code, ErrorCode.VALIDATION_FAILED)
 
     def test_insert_order_integrity_error_returns_existing_if_won_race(self):
         inp = self._make_order_input()

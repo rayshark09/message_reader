@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "message_reader.settings")
+import django
+
+django.setup()
 
 from agent.models import Conversation
 from agent.tools.evaluation import (
@@ -109,10 +113,6 @@ def generate_comparison_report(
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "message_reader.settings")
-    import django
-
-    django.setup()
 
     report_path = generate_comparison_report()
     print(f"Rapport Markdown généré : {report_path}")

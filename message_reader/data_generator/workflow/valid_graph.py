@@ -54,7 +54,7 @@ if __name__ == '__main__' :
                 "nb_customers": 2,
                 "nb_employees": 2,
                 "nb_visitors": 3,
-                "nb_conversations": 4,
+                "nb_conversations": 5,
                 "nb_products": 5,
                 "max_llm_retries": 2,
                 "max_workers": 2,

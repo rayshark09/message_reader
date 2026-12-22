@@ -1,10 +1,4 @@
-"""
-Tests unitaires du graphe : `build_graph`, routage et `run_graph_batch`.
 
-On ne teste ici que le CÂBLAGE : quels nœuds s'exécutent, dans quel ordre, selon ce que
-chaque étape écrit dans l'état. Les nœuds qui font des I/O sont remplacés par des nœuds
-« scriptés » ; seul `finalize` reste réel (il est pur et détermine la réponse finale).
-"""
 import logging
 import threading
 import time
